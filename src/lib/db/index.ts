@@ -33,6 +33,7 @@ export {
   readCardCountsBySet,
   readAcquisitionTimeline,
   readPrintRunCounts,
+  readOpeningYears,
   readRarestCards,
   readSpecialSerialCounts,
   readSpendingByMonth,

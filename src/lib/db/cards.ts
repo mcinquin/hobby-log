@@ -24,8 +24,15 @@ import {
   CARD_UPDATE_SQL,
 } from "./card-rows";
 import { getDb } from "./connection";
+import { NO_CARD_SCOPE, type CardScopeSql } from "../dashboard-scope";
 
 const ALLOWED_SORT_COLUMNS = new Set(Object.values(COLLECTION_SORT_SQL));
+
+/** `WHERE` clause joining fixed conditions with a dashboard scope (empty when none). */
+function scopedWhere(scope: CardScopeSql, ...conditions: string[]): string {
+  const all = [...conditions, ...scope.clauses];
+  return all.length ? `WHERE ${all.join(" AND ")}` : "";
+}
 
 /**
  * Returns one page of list items matching `whereSql`; unknown sort columns fall back to
@@ -173,7 +180,7 @@ export function deleteCard(id: string): boolean {
 }
 
 /** Collection-wide totals for the dashboard stat cards. */
-export function readCollectionStats(): CollectionStats {
+export function readCollectionStats(scope: CardScopeSql = NO_CARD_SCOPE): CollectionStats {
   const row = getDb()
     .prepare(
       `SELECT
@@ -184,9 +191,10 @@ export function readCollectionStats(): CollectionStats {
         COALESCE(SUM(rookie), 0) as rookies,
         COALESCE(SUM(tradable), 0) as tradable,
         COALESCE(SUM(wnba), 0) as wnba
-      FROM cards`
+      FROM cards
+      ${scopedWhere(scope)}`
     )
-    .get() as Record<string, number>;
+    .get(...scope.params) as Record<string, number>;
   return {
     total: Number(row.total),
     autographs: Number(row.autographs),
@@ -199,27 +207,28 @@ export function readCollectionStats(): CollectionStats {
 }
 
 /** Number of NBA and WNBA cards. */
-export function readLeagueCounts(): { nba: number; wnba: number } {
+export function readLeagueCounts(scope: CardScopeSql = NO_CARD_SCOPE): { nba: number; wnba: number } {
   const row = getDb()
     .prepare(
-      `SELECT COUNT(*) as total, COALESCE(SUM(wnba), 0) as wnba FROM cards`
+      `SELECT COUNT(*) as total, COALESCE(SUM(wnba), 0) as wnba FROM cards ${scopedWhere(scope)}`
     )
-    .get() as Record<string, number>;
+    .get(...scope.params) as Record<string, number>;
   const wnba = Number(row.wnba);
   return { nba: Number(row.total) - wnba, wnba };
 }
 
 function readCardCountsByColumn(
-  column: "brand" | "year" | "set_name"
+  column: "brand" | "year" | "set_name",
+  scope: CardScopeSql
 ): ChartCountRow[] {
   const rows = getDb()
     .prepare(
       `SELECT ${column} as name, COUNT(*) as count
        FROM cards
-       WHERE ${column} IS NOT NULL AND ${column} != ''
+       ${scopedWhere(scope, `${column} IS NOT NULL AND ${column} != ''`)}
        GROUP BY ${column}`
     )
-    .all() as { name: string; count: number }[];
+    .all(...scope.params) as { name: string; count: number }[];
   return rows.map((row) => ({
     name: String(row.name),
     count: Number(row.count),
@@ -227,25 +236,25 @@ function readCardCountsByColumn(
 }
 
 /** Card count per brand, for the dashboard charts. */
-export function readCardCountsByBrand(): ChartCountRow[] {
-  return readCardCountsByColumn("brand");
+export function readCardCountsByBrand(scope: CardScopeSql = NO_CARD_SCOPE): ChartCountRow[] {
+  return readCardCountsByColumn("brand", scope);
 }
 
 /** Card count per year, for the dashboard charts. */
-export function readCardCountsByYear(): ChartCountRow[] {
-  return readCardCountsByColumn("year");
+export function readCardCountsByYear(scope: CardScopeSql = NO_CARD_SCOPE): ChartCountRow[] {
+  return readCardCountsByColumn("year", scope);
 }
 
 /** Card count per brand + set (raw values, no display label), for the dashboard charts. */
-export function readCardCountsBySet(): BrandSetCountRow[] {
+export function readCardCountsBySet(scope: CardScopeSql = NO_CARD_SCOPE): BrandSetCountRow[] {
   const rows = getDb()
     .prepare(
       `SELECT brand, set_name, COUNT(*) as count
        FROM cards
-       WHERE set_name IS NOT NULL AND set_name != ''
+       ${scopedWhere(scope, "set_name IS NOT NULL AND set_name != ''")}
        GROUP BY brand, set_name`
     )
-    .all() as { brand: string | null; set_name: string; count: number }[];
+    .all(...scope.params) as { brand: string | null; set_name: string; count: number }[];
   return rows.map((row) => ({
     brand: String(row.brand ?? ""),
     set: String(row.set_name),
@@ -254,16 +263,16 @@ export function readCardCountsBySet(): BrandSetCountRow[] {
 }
 
 /** Card count per opening month (`YYYYMM` keys) for the acquisition chart. */
-export function readAcquisitionTimeline(): ChartCountRow[] {
+export function readAcquisitionTimeline(scope: CardScopeSql = NO_CARD_SCOPE): ChartCountRow[] {
   const rows = getDb()
     .prepare(
       `SELECT (opening_date_sort / 100) as month_key, COUNT(*) as count
        FROM cards
-       WHERE opening_date_sort IS NOT NULL
+       ${scopedWhere(scope, "opening_date_sort IS NOT NULL")}
        GROUP BY month_key
        ORDER BY month_key ASC`
     )
-    .all() as { month_key: number; count: number }[];
+    .all(...scope.params) as { month_key: number; count: number }[];
   return rows.map((row) => ({
     name: String(row.month_key),
     count: Number(row.count),
@@ -381,17 +390,17 @@ export function readCardsByIds(ids: string[]): CardListItem[] {
 }
 
 /** The `limit` players with the most cards. */
-export function readTopPlayerCounts(limit = 10): ChartCountRow[] {
+export function readTopPlayerCounts(limit = 10, scope: CardScopeSql = NO_CARD_SCOPE): ChartCountRow[] {
   const rows = getDb()
     .prepare(
       `SELECT player as name, COUNT(*) as count
        FROM cards
-       WHERE player != ''
+       ${scopedWhere(scope, "player != ''")}
        GROUP BY player
        ORDER BY count DESC, player COLLATE NOCASE ASC
        LIMIT ?`
     )
-    .all(limit) as { name: string; count: number }[];
+    .all(...scope.params, limit) as { name: string; count: number }[];
   return rows.map((row) => ({
     name: String(row.name),
     count: Number(row.count),
@@ -399,28 +408,28 @@ export function readTopPlayerCounts(limit = 10): ChartCountRow[] {
 }
 
 /** The `limit` most recently opened cards. */
-export function readRecentCards(limit = 8): CardListItem[] {
+export function readRecentCards(limit = 8, scope: CardScopeSql = NO_CARD_SCOPE): CardListItem[] {
   const rows = getDb()
     .prepare(
       `SELECT ${CARD_LIST_COLUMNS} FROM cards
-       WHERE opening_date_sort IS NOT NULL
+       ${scopedWhere(scope, "opening_date_sort IS NOT NULL")}
        ORDER BY opening_date_sort DESC, id ASC
        LIMIT ?`
     )
-    .all(limit) as Record<string, unknown>[];
+    .all(...scope.params, limit) as Record<string, unknown>[];
   return rows.map(rowToCardListItem);
 }
 
 /** Card count per print run (`serial_total`), for the rarity tiers. */
-export function readPrintRunCounts(): PrintRunCountRow[] {
+export function readPrintRunCounts(scope: CardScopeSql = NO_CARD_SCOPE): PrintRunCountRow[] {
   const rows = getDb()
     .prepare(
       `SELECT serial_total, COUNT(*) as count
        FROM cards
-       WHERE serial_total IS NOT NULL AND serial_total > 0
+       ${scopedWhere(scope, "serial_total IS NOT NULL AND serial_total > 0")}
        GROUP BY serial_total`
     )
-    .all() as { serial_total: number; count: number }[];
+    .all(...scope.params) as { serial_total: number; count: number }[];
   return rows.map((row) => ({
     serialTotal: Number(row.serial_total),
     count: Number(row.count),
@@ -428,30 +437,43 @@ export function readPrintRunCounts(): PrintRunCountRow[] {
 }
 
 /** Numbered cards (1/1 excluded) that are #1 of their run, and the last of their run. */
-export function readSpecialSerialCounts(): { first: number; last: number } {
+export function readSpecialSerialCounts(scope: CardScopeSql = NO_CARD_SCOPE): { first: number; last: number } {
   const row = getDb()
     .prepare(
       `SELECT
         COALESCE(SUM(CASE WHEN serial_current = 1 THEN 1 ELSE 0 END), 0) as first,
         COALESCE(SUM(CASE WHEN serial_current = serial_total THEN 1 ELSE 0 END), 0) as last
        FROM cards
-       WHERE serial_total > 1`
+       ${scopedWhere(scope, "serial_total > 1")}`
     )
-    .get() as { first: number; last: number };
+    .get(...scope.params) as { first: number; last: number };
   return { first: Number(row.first), last: Number(row.last) };
 }
 
 /** Numbered cards with the smallest print run first (ties: lowest serial, then player). */
-export function readRarestCards(limit = 10): CardListItem[] {
+export function readRarestCards(limit = 10, scope: CardScopeSql = NO_CARD_SCOPE): CardListItem[] {
   const rows = getDb()
     .prepare(
       `SELECT ${CARD_LIST_COLUMNS} FROM cards
-       WHERE serial_total IS NOT NULL AND serial_total > 0
+       ${scopedWhere(scope, "serial_total IS NOT NULL AND serial_total > 0")}
        ORDER BY serial_total ASC, serial_current ASC, player COLLATE NOCASE ASC, id ASC
        LIMIT ?`
     )
-    .all(limit) as Record<string, unknown>[];
+    .all(...scope.params, limit) as Record<string, unknown>[];
   return rows.map(rowToCardListItem);
+}
+
+/** Years (`YYYY`) in which cards were added, newest first, for the period picker. */
+export function readOpeningYears(): number[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT DISTINCT (opening_date_sort / 10000) as year
+       FROM cards
+       WHERE opening_date_sort IS NOT NULL
+       ORDER BY year DESC`
+    )
+    .all() as { year: number }[];
+  return rows.map((row) => Number(row.year));
 }
 
 /** One aggregated row per player for the players index. */

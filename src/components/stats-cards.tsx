@@ -1,9 +1,12 @@
 import type { CollectionStats } from "@/lib/types";
 import Link from "next/link";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 import { Library, PenTool, Puzzle, Hash, ArrowLeftRight } from "lucide-react";
 
 interface StatsCardsProps {
   stats: CollectionStats;
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
   labels: {
     total: string;
     autographs: string;
@@ -15,7 +18,7 @@ interface StatsCardsProps {
 }
 
 /** Dashboard stat tiles (total, rookies, autos, memos, serials…). */
-export function StatsCards({ stats, labels }: StatsCardsProps) {
+export function StatsCards({ stats, scope, labels }: StatsCardsProps) {
   const items = [
     {
       id: "total",
@@ -72,7 +75,7 @@ export function StatsCards({ stats, labels }: StatsCardsProps) {
       {items.map((stat) => (
         <Link
           key={stat.id}
-          href={stat.href}
+          href={withScopeHref(stat.href, scope)}
           className="min-w-0 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
         >
           <div className="mb-2 flex min-w-0 items-center gap-2">

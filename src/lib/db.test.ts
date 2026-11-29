@@ -32,7 +32,15 @@ import {
   writeReferencesState,
 } from "@/lib/db";
 import { createEmptyReferences } from "@/lib/reference-mutations";
-import { getDuplicateCardGroups, getHitCounts } from "@/lib/data";
+import {
+  getCollectionStats,
+  getDashboardChartData,
+  getDuplicateCardGroups,
+  getHitCounts,
+  getRarityStats,
+  getRecentCards,
+} from "@/lib/data";
+import { withScopeHref } from "@/lib/dashboard-scope";
 import {
   buildCollectionWhereClause,
   parseCollectionSearchParams,
@@ -156,6 +164,53 @@ describe("card CRUD", () => {
     expect(getNextCardId()).toBe("card-0002");
   });
 
+  it("scopes every dashboard query by league and period, matching the drill-down", () => {
+    const thisYear = new Date().getFullYear();
+    const cards: Partial<Card>[] = [
+      { wnba: true, openingDate: "10/01/2024", rookie: true, autograph: true, serialNumber: "1/1" },
+      { wnba: true, openingDate: "20/06/2024", brand: "Topps", serialNumber: "5/25" },
+      { wnba: true, openingDate: `15/01/${thisYear}`, brand: "Topps" },
+      { wnba: false, openingDate: "10/03/2024", rookie: true, autograph: true },
+      { wnba: false, openingDate: null },
+    ];
+    cards.forEach((patch, i) =>
+      insertCard(sampleCard({ id: `card-${String(i + 1).padStart(4, "0")}`, ...patch }))
+    );
+
+    const scope = { league: "wnba", period: "2024" } as const;
+    expect(getCollectionStats(scope).total).toBe(2);
+    expect(getCollectionStats({ league: "nba", period: "" }).total).toBe(2);
+    expect(getCollectionStats().total).toBe(5);
+    expect(getRecentCards(8, scope).map((card) => card.id)).toEqual(["card-0002", "card-0001"]);
+
+    const charts = getDashboardChartData(createEmptyReferences(), "en", scope);
+    expect(charts.brandData).toEqual([
+      { name: "Panini", count: 1 },
+      { name: "Topps", count: 1 },
+    ]);
+    expect(charts.leagueData).toEqual([
+      { league: "nba", count: 0 },
+      { league: "wnba", count: 2 },
+    ]);
+    expect(charts.acquisitionData.reduce((sum, row) => sum + row.count, 0)).toBe(2);
+
+    const rarity = getRarityStats(10, scope);
+    expect(rarity.tiers.reduce((sum, row) => sum + row.count, 0)).toBe(2);
+    expect(rarity.rarest.map((card) => card.id)).toEqual(["card-0001", "card-0002"]);
+
+    const hits = getHitCounts(scope);
+    expect(hits.rcAuto).toBe(1);
+    expect(getHitCounts().rcAuto).toBe(2);
+
+    // Each scoped hit link opens exactly the cards it counted.
+    for (const hit of COLLECTION_HITS) {
+      const href = withScopeHref(hitCollectionHref(hit), scope);
+      const query = parseCollectionSearchParams(new URL(href, "http://x").searchParams);
+      const { whereSql, params } = buildCollectionWhereClause(query);
+      expect(countCards(whereSql, params), hit.id).toBe(hits[hit.id]);
+    }
+  });
+
   it("counts hits that match their collection drill-down", () => {
     const cards: Partial<Card>[] = [
       { rookie: true, autograph: true, memorabilia: true, serialNumber: "5/25" }, // RPA
@@ -234,6 +289,7 @@ describe("card CRUD", () => {
       serialMin: null,
       serialMax: null,
       serialPosition: "",
+      period: "",
       page: 1,
       pageSize: 50,
       sort: "player",
@@ -262,6 +318,7 @@ describe("card CRUD", () => {
         serialMin: null,
         serialMax: null,
         serialPosition: "",
+        period: "",
         page: 1,
         pageSize: 50,
         sort: "player",
@@ -368,6 +425,7 @@ describe("card CRUD", () => {
         serialMin: null,
         serialMax: null,
         serialPosition: "",
+        period: "",
         page: 1,
         pageSize: 50,
         sort: "player",

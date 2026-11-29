@@ -27,6 +27,7 @@ const EMPTY_EXPORT_FILTERS: CollectionListQuery = {
   serialMin: null,
   serialMax: null,
   serialPosition: "",
+  period: "",
   page: 1,
   pageSize: 50,
   sort: "player",

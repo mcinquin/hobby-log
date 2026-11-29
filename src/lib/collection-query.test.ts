@@ -3,7 +3,9 @@ import {
   buildCollectionWhereClause,
   columnFilterPatch,
   formatSerialRangeLabel,
+  parseCollectionPeriod,
   parseCollectionSearchParams,
+  periodDateSortRange,
 } from "@/lib/collection-query";
 
 describe("parseCollectionSearchParams", () => {
@@ -50,6 +52,7 @@ describe("parseCollectionSearchParams", () => {
       serialMin: null,
       serialMax: null,
       serialPosition: "",
+      period: "",
       page: 1,
       pageSize: 50,
       sort: "player",
@@ -72,6 +75,7 @@ describe("parseCollectionSearchParams", () => {
       serialMin: null,
       serialMax: null,
       serialPosition: "",
+      period: "",
       page: 1,
       pageSize: 50,
       sort: "player",
@@ -175,5 +179,30 @@ describe("formatSerialRangeLabel", () => {
     expect(formatSerialRangeLabel(99, 99)).toBe("/99");
     expect(formatSerialRangeLabel(null, 99)).toBe("≤ /99");
     expect(formatSerialRangeLabel(200, null)).toBe("≥ /200");
+  });
+});
+
+describe("period filter", () => {
+  const now = new Date(2026, 10, 29, 12, 0, 0);
+
+  it("accepts the last 12 months or a year", () => {
+    expect(parseCollectionPeriod("12m")).toBe("12m");
+    expect(parseCollectionPeriod("2024")).toBe("2024");
+    expect(parseCollectionPeriod("24")).toBe("");
+    expect(parseCollectionPeriod("all")).toBe("");
+    expect(parseCollectionPeriod(null)).toBe("");
+  });
+
+  it("computes inclusive opening-date bounds", () => {
+    expect(periodDateSortRange("", now)).toBeNull();
+    expect(periodDateSortRange("12m", now)).toEqual({ from: 20251129, to: 20261129 });
+    expect(periodDateSortRange("2024", now)).toEqual({ from: 20240101, to: 20241231 });
+  });
+
+  it("filters on opening_date_sort", () => {
+    const query = parseCollectionSearchParams(new URLSearchParams("period=2024"));
+    const { whereSql, params } = buildCollectionWhereClause(query, now);
+    expect(whereSql).toBe("WHERE opening_date_sort BETWEEN ? AND ?");
+    expect(params).toEqual([20240101, 20241231]);
   });
 });

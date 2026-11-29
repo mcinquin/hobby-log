@@ -5,6 +5,12 @@ import type { CardValuation } from "../investment-portfolio";
 import type { CardListItem } from "../types";
 import { CARD_LIST_COLUMNS, rowToCardListItem } from "./card-rows";
 import { getDb } from "./connection";
+import { NO_CARD_SCOPE, type CardScopeSql } from "../dashboard-scope";
+
+/** Extra `AND …` conditions of a dashboard scope (empty when none). */
+function scopeAnd(scope: CardScopeSql): string {
+  return scope.clauses.map((clause) => ` AND ${clause}`).join("");
+}
 
 const VALUATION_COLUMNS = "id, card_id, value_cents, currency, valued_at, source, note";
 
@@ -21,26 +27,32 @@ function rowToValuation(row: Record<string, unknown>): CardValuation {
 }
 
 /** Cards flagged as investments, without photos. */
-export function readInvestmentCards(): CardListItem[] {
+export function readInvestmentCards(
+  scope: CardScopeSql = NO_CARD_SCOPE
+): CardListItem[] {
   const rows = getDb()
     .prepare(
-      `SELECT ${CARD_LIST_COLUMNS} FROM cards WHERE investment = 1 ORDER BY player COLLATE NOCASE`
+      `SELECT ${CARD_LIST_COLUMNS} FROM cards
+       WHERE investment = 1${scopeAnd(scope)}
+       ORDER BY player COLLATE NOCASE`
     )
-    .all() as Record<string, unknown>[];
+    .all(...scope.params) as Record<string, unknown>[];
   return rows.map(rowToCardListItem);
 }
 
 /** Every reading of the investment cards, oldest first. */
-export function readInvestmentValuations(): CardValuation[] {
+export function readInvestmentValuations(
+  scope: CardScopeSql = NO_CARD_SCOPE
+): CardValuation[] {
   const rows = getDb()
     .prepare(
       `SELECT v.id, v.card_id, v.value_cents, v.currency, v.valued_at, v.source, v.note
        FROM card_valuations v
        JOIN cards c ON c.id = v.card_id
-       WHERE c.investment = 1
+       WHERE c.investment = 1${scopeAnd(scope)}
        ORDER BY v.valued_at ASC, v.id ASC`
     )
-    .all() as Record<string, unknown>[];
+    .all(...scope.params) as Record<string, unknown>[];
   return rows.map(rowToValuation);
 }
 

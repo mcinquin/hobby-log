@@ -41,6 +41,7 @@ export function collectionQueryToSearchParams(
   if (query.serialMin != null) params.set("serialMin", String(query.serialMin));
   if (query.serialMax != null) params.set("serialMax", String(query.serialMax));
   if (query.serialPosition) params.set("serialPosition", query.serialPosition);
+  if (query.period) params.set("period", query.period);
   if (query.page > 1) params.set("page", String(query.page));
   if (
     options?.persistPageSize ||

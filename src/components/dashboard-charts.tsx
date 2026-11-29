@@ -2,6 +2,7 @@
 
 import type { DashboardChartData, SetChartCountRow } from "@/lib/types";
 import { setCollectionHref } from "@/lib/dashboard-chart-data";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 import type { KeyboardEvent } from "react";
 import { useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -20,6 +21,8 @@ import {
 
 interface DashboardChartsProps {
   chartData: DashboardChartData;
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
 }
 
 /** Couleur des barres « par année » — aussi utilisée pour le libellé du tooltip au survol. */
@@ -97,7 +100,7 @@ const getMobileSnapshot = () => window.matchMedia(MOBILE_MQ).matches;
 const getMobileServerSnapshot = () => false;
 
 /** Dashboard charts (brands, years, sets, top players, acquisitions). */
-export function DashboardCharts({ chartData }: DashboardChartsProps) {
+export function DashboardCharts({ chartData, scope }: DashboardChartsProps) {
   const t = useTranslations();
   const router = useRouter();
   const cardsLabel = t("common.cardsLabel");
@@ -110,15 +113,15 @@ export function DashboardCharts({ chartData }: DashboardChartsProps) {
 
   function drillDown(key: DrillDownKey, entry: unknown): void {
     const name = getDatumName(entry);
-    if (name) router.push(collectionHref(key, name));
+    if (name) router.push(withScopeHref(collectionHref(key, name), scope));
   }
 
   function openCollectionFilter(key: DrillDownKey, value: string): void {
-    router.push(collectionHref(key, value));
+    router.push(withScopeHref(collectionHref(key, value), scope));
   }
 
   function openSetFilter(entry: SetChartCountRow): void {
-    router.push(setCollectionHref(entry));
+    router.push(withScopeHref(setCollectionHref(entry), scope));
   }
 
   /** Set bars carry their label only: resolve back to the raw brand + set. */
@@ -431,7 +434,7 @@ export function DashboardCharts({ chartData }: DashboardChartsProps) {
                       aria-label={`${entry.name} - ${entry.count} ${cardsLabel}`}
                       className="cursor-pointer focus:outline-none"
                       onClick={() =>
-                        router.push(`/collection?tag=${entry.league}`)
+                        router.push(withScopeHref(`/collection?tag=${entry.league}`, scope))
                       }
                     />
                   ))}
@@ -463,7 +466,7 @@ export function DashboardCharts({ chartData }: DashboardChartsProps) {
                     <button
                       type="button"
                       onClick={() =>
-                        router.push(`/collection?tag=${entry.league}`)
+                        router.push(withScopeHref(`/collection?tag=${entry.league}`, scope))
                       }
                       className="flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >

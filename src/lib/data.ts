@@ -18,6 +18,12 @@ import {
 } from "./types";
 import { getCachedReferences } from "./references-cache";
 import {
+  ALL_TIME_SCOPE,
+  dashboardScopeConditions,
+  withScopeFilters,
+  type DashboardScope,
+} from "./dashboard-scope";
+import {
   COLLECTION_HITS,
   hitCollectionQuery,
   type CollectionHitId,
@@ -50,6 +56,7 @@ import {
   readCardById,
   readAcquisitionTimeline,
   readPrintRunCounts,
+  readOpeningYears,
   readRarestCards,
   readSpecialSerialCounts,
   readSpendingByMonth,
@@ -145,13 +152,18 @@ export function getCollectionPage(query: CollectionListQuery): CardsPageResult {
 }
 
 /** Collection-wide totals for the dashboard. */
-export function getCollectionStats(): CollectionStats {
-  return readCollectionStats();
+export function getCollectionStats(scope: DashboardScope = ALL_TIME_SCOPE): CollectionStats {
+  return readCollectionStats(dashboardScopeConditions(scope));
 }
 
 /** The most recently opened cards. */
-export function getRecentCards(limit = 8) {
-  return readRecentCards(limit);
+export function getRecentCards(limit = 8, scope: DashboardScope = ALL_TIME_SCOPE) {
+  return readRecentCards(limit, dashboardScopeConditions(scope));
+}
+
+/** Years in which cards were added, newest first (dashboard period picker). */
+export function getOpeningYears(): number[] {
+  return readOpeningYears();
 }
 
 /** One aggregated row per player for the players index. */
@@ -178,12 +190,14 @@ export function getReferencesFilterIndex(): ReferencesFilterIndex {
 /** All dashboard chart series, with labels resolved against the references and locale. */
 export function getDashboardChartData(
   references: References,
-  locale: Locale
+  locale: Locale,
+  scope: DashboardScope = ALL_TIME_SCOPE
 ): DashboardChartData {
-  const brandCounts = readCardCountsByBrand();
-  const yearCounts = readCardCountsByYear();
-  const setCounts = readCardCountsBySet();
-  const playerCounts = readTopPlayerCounts(10);
+  const cardScope = dashboardScopeConditions(scope);
+  const brandCounts = readCardCountsByBrand(cardScope);
+  const yearCounts = readCardCountsByYear(cardScope);
+  const setCounts = readCardCountsBySet(cardScope);
+  const playerCounts = readTopPlayerCounts(10, cardScope);
 
   const brandData = chartDataWithCards(
     buildChartCountData(references.brands, brandCounts)
@@ -198,14 +212,14 @@ export function getDashboardChartData(
   ).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
   const acquisitionData = mapAcquisitionTimelineRows(
-    readAcquisitionTimeline().map((row) => ({
+    readAcquisitionTimeline(cardScope).map((row) => ({
       month_key: Number(row.name),
       count: row.count,
     })),
     locale
   );
 
-  const { nba, wnba } = readLeagueCounts();
+  const { nba, wnba } = readLeagueCounts(cardScope);
   const leagueData = [
     { league: "nba" as const, count: nba },
     { league: "wnba" as const, count: wnba },
@@ -222,23 +236,26 @@ export function getDashboardChartData(
 }
 
 /** Card count of each dashboard hit (RPA, RC auto, numbered auto, /10 or less). */
-export function getHitCounts(): Record<CollectionHitId, number> {
+export function getHitCounts(scope: DashboardScope = ALL_TIME_SCOPE): Record<CollectionHitId, number> {
   return Object.fromEntries(
     COLLECTION_HITS.map((hit) => {
-      const { whereSql, params } = buildCollectionWhereClause(hitCollectionQuery(hit));
+      const { whereSql, params } = buildCollectionWhereClause(
+        withScopeFilters(hitCollectionQuery(hit), scope)
+      );
       return [hit.id, countCards(whereSql, params)];
     })
   ) as Record<CollectionHitId, number>;
 }
 
 /** Rarity stats for the dashboard: print-run tiers, #1 / last-of-run counts, rarest cards. */
-export function getRarityStats(rarestLimit = 10): RarityStats {
-  const { first, last } = readSpecialSerialCounts();
+export function getRarityStats(rarestLimit = 10, scope: DashboardScope = ALL_TIME_SCOPE): RarityStats {
+  const cardScope = dashboardScopeConditions(scope);
+  const { first, last } = readSpecialSerialCounts(cardScope);
   return {
-    tiers: buildPrintRunTierData(readPrintRunCounts()),
+    tiers: buildPrintRunTierData(readPrintRunCounts(cardScope)),
     firstOfRun: first,
     lastOfRun: last,
-    rarest: readRarestCards(rarestLimit),
+    rarest: readRarestCards(rarestLimit, cardScope),
   };
 }
 
@@ -258,9 +275,16 @@ export function getCollectionSpending(
 }
 
 /** Investment cards with their cost, latest value and gains (investments page, dashboard tile). */
-export function getInvestmentPortfolio(locale: Locale): InvestmentPortfolio {
+export function getInvestmentPortfolio(
+  locale: Locale,
+  scope: DashboardScope = ALL_TIME_SCOPE
+): InvestmentPortfolio {
+  const cardScope = dashboardScopeConditions(scope);
   return buildInvestmentPortfolio(
-    { cards: readInvestmentCards(), valuations: readInvestmentValuations() },
+    {
+      cards: readInvestmentCards(cardScope),
+      valuations: readInvestmentValuations(cardScope),
+    },
     locale
   );
 }
@@ -378,6 +402,7 @@ const EMPTY_COLLECTION_QUERY: CollectionListQuery = {
   serialMin: null,
   serialMax: null,
   serialPosition: "",
+  period: "",
   page: 1,
   pageSize: 50,
   sort: "player",

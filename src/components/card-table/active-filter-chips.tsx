@@ -68,6 +68,16 @@ export function ActiveFilterChips({
           updateFilters({ serialMin: null, serialMax: null }, { immediate: true }),
       });
     }
+    if (filters.period) {
+      result.push({
+        id: "period",
+        label: t("cards.activePeriod", {
+          value:
+            filters.period === "12m" ? t("cards.periodLast12Months") : filters.period,
+        }),
+        onRemove: () => updateFilters({ period: "" }, { immediate: true }),
+      });
+    }
     if (filters.serialPosition) {
       result.push({
         id: "serial-position",

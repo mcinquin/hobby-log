@@ -7,6 +7,7 @@ import {
   serialPositionCollectionHref,
 } from "@/lib/dashboard-chart-data";
 import { getTranslations } from "@/i18n/server";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 import { RarestCardsList } from "./rarest-cards-list";
 
 const PrintRunChart = dynamic(
@@ -16,13 +17,15 @@ const PrintRunChart = dynamic(
 
 interface RaritySectionProps {
   rarity: RarityStats;
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
 }
 
 /**
  * Dashboard rarity block: print-run tiers, special-number tiles (1/1, #1 and last of
  * the run, 1/1 excluded from the last two) and the rarest cards.
  */
-export async function RaritySection({ rarity }: RaritySectionProps) {
+export async function RaritySection({ rarity, scope }: RaritySectionProps) {
   const { t } = await getTranslations();
   const numberedCount = rarity.tiers.reduce((sum, row) => sum + row.count, 0);
   if (numberedCount === 0) return null;
@@ -72,13 +75,13 @@ export async function RaritySection({ rarity }: RaritySectionProps) {
             <h3 className="mb-4 text-sm font-medium text-muted-foreground">
               {t("dashboard.rarity.byPrintRun")}
             </h3>
-            <PrintRunChart tiers={rarity.tiers} cardsLabel={t("common.cardsLabel")} />
+            <PrintRunChart tiers={rarity.tiers} scope={scope} cardsLabel={t("common.cardsLabel")} />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {specialTiles.map((tile) => (
               <Link
                 key={tile.id}
-                href={tile.href}
+                href={withScopeHref(tile.href, scope)}
                 className="min-w-0 rounded-lg border border-border/70 p-3 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
               >
                 <p className="truncate text-xs text-muted-foreground">{tile.label}</p>
