@@ -8,6 +8,7 @@ import {
   printRunTierLabel,
   type PrintRunTierRow,
 } from "@/lib/dashboard-chart-data";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 
 /** Rarer tiers get warmer colours (1/1 = red … > /199 = slate). */
 const TIER_COLORS = [
@@ -21,16 +22,18 @@ const TIER_COLORS = [
 
 interface PrintRunChartProps {
   tiers: PrintRunTierRow[];
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
   cardsLabel: string;
 }
 
 /** Bar chart of the print-run tiers; each bar opens the collection filtered on its tier. */
-export function PrintRunChart({ tiers, cardsLabel }: PrintRunChartProps) {
+export function PrintRunChart({ tiers, scope, cardsLabel }: PrintRunChartProps) {
   const router = useRouter();
   const data = tiers.map((row) => ({ ...row, name: printRunTierLabel(row) }));
 
   function open(row: PrintRunTierRow): void {
-    if (row.count > 0) router.push(printRunCollectionHref(row));
+    if (row.count > 0) router.push(withScopeHref(printRunCollectionHref(row), scope));
   }
 
   function onKeyDown(event: KeyboardEvent<SVGElement>, row: PrintRunTierRow): void {

@@ -196,6 +196,22 @@
         "label": "/10 ou moins",
         "hint": "Tirage /2 à /10, hors 1/1"
       }
+    },
+    "scope": {
+      "aria": "Filtres du tableau de bord",
+      "league": "Ligue",
+      "leagues": {
+        "all": "Toutes",
+        "nba": "NBA",
+        "wnba": "WNBA"
+      },
+      "period": "Période (date d'ajout)",
+      "periods": {
+        "all": "Depuis toujours",
+        "last12Months": "12 derniers mois"
+      },
+      "periodHint": "Les colis en route ne sont pas filtrés.",
+      "reset": "Réinitialiser"
     }
   },
   "collection": {
@@ -628,7 +644,9 @@
     "gain": "Plus-value",
     "activePrintRun": "Tirage = {value}",
     "activeSerialFirst": "N° 1 du tirage",
-    "activeSerialLast": "Dernier du tirage"
+    "activeSerialLast": "Dernier du tirage",
+    "activePeriod": "Période = {value}",
+    "periodLast12Months": "12 derniers mois"
   },
   "admin": {
     "title": "Admin",

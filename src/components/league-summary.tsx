@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 
 interface LeagueSummaryProps {
   nba: number;
   wnba: number;
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
   labels: {
     title: string;
     nba: string;
@@ -11,7 +14,7 @@ interface LeagueSummaryProps {
 }
 
 /** Carré récapitulatif du nombre de cartes NBA vs WNBA, avec une barre de répartition. */
-export function LeagueSummary({ nba, wnba, labels }: LeagueSummaryProps) {
+export function LeagueSummary({ nba, wnba, scope, labels }: LeagueSummaryProps) {
   const total = nba + wnba;
   const nbaPct = total > 0 ? Math.round((nba / total) * 100) : 0;
   const wnbaPct = total > 0 ? 100 - nbaPct : 0;
@@ -24,7 +27,7 @@ export function LeagueSummary({ nba, wnba, labels }: LeagueSummaryProps) {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <Link
-          href="/collection?tag=nba"
+          href={withScopeHref("/collection?tag=nba", scope)}
           className="min-w-0 rounded-lg border border-border bg-background p-3 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
         >
           <span className="min-w-0 truncate text-xs text-muted-foreground">
@@ -37,7 +40,7 @@ export function LeagueSummary({ nba, wnba, labels }: LeagueSummaryProps) {
         </Link>
 
         <Link
-          href="/collection?tag=wnba"
+          href={withScopeHref("/collection?tag=wnba", scope)}
           className="min-w-0 rounded-lg border border-border bg-background p-3 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
         >
           <span className="min-w-0 truncate text-xs text-muted-foreground">

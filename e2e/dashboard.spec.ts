@@ -8,6 +8,7 @@ const otherBrand = `Dash Other ${token}`;
 // The same set name under two brands: only brand + set identifies the bar (#287).
 const sharedSet = `Shared ${token}`;
 const soloSet = `Solo ${token}`;
+const wnbaBrand = `Dash League ${token}`;
 // A season no other test uses.
 const year = "1986-87";
 
@@ -26,6 +27,10 @@ test.beforeAll(async ({ playwright }) => {
     { player: `Dash Unique ${token}`, serialNumber: "1/1" },
     { player: `Dash First ${token}`, serialNumber: "1/50" },
     { player: `Dash RPA ${token}`, rookie: true, autograph: true, memorabilia: true },
+    // WNBA cards of their own brand, for the dashboard scope test.
+    { player: `Dash W1 ${token}`, brand: wnbaBrand, wnba: true, openingDate: "10/03/2024" },
+    { player: `Dash W2 ${token}`, brand: wnbaBrand, wnba: true, openingDate: "10/05/2023" },
+    { player: `Dash N1 ${token}`, brand: wnbaBrand, wnba: false, openingDate: "10/03/2024" },
   ]);
   await api.dispose();
 });
@@ -143,4 +148,28 @@ test("hits: the RPA tile opens the rookie + auto + memorabilia cards (#307)", as
   expect(params.getAll("tag")).toEqual(["rookie", "autograph", "memorabilia"]);
   await expect(page.getByText(t("cards.count", { count }))).toBeVisible();
   await expect(page.locator("table tbody")).toContainText(`Dash RPA ${token}`);
+});
+
+test("dashboard scope: league and period filter the widgets and drill-downs (#312)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(chartBar(page, wnbaBrand, 3)).toBeVisible();
+
+  await page
+    .getByRole("group", { name: t("dashboard.scope.league") })
+    .getByRole("link", { name: t("dashboard.scope.leagues.wnba") })
+    .click();
+  await expect(page).toHaveURL(/[?&]league=wnba/);
+  await expect(chartBar(page, wnbaBrand, 2)).toBeVisible();
+
+  await page.getByLabel(t("dashboard.scope.period")).selectOption("2024");
+  await expect(page).toHaveURL(/league=wnba&period=2024/);
+  await expect(chartBar(page, wnbaBrand, 1)).toBeVisible();
+
+  // The drill-down carries the active scope.
+  await chartBar(page, wnbaBrand, 1).click();
+  await expectCollection(page, { brand: wnbaBrand, tag: "wnba", period: "2024" }, 1);
+  await expect(page.locator("table tbody")).toContainText(`Dash W1 ${token}`);
+  await expect(page.getByText(t("cards.activePeriod", { value: "2024" }))).toBeVisible();
 });

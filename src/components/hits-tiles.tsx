@@ -6,6 +6,7 @@ import {
   type CollectionHitId,
 } from "@/lib/collection-hits";
 import { getTranslations } from "@/i18n/server";
+import { withScopeHref, type DashboardScope } from "@/lib/dashboard-scope";
 
 const HIT_STYLES: Record<CollectionHitId, { icon: LucideIcon; color: string }> = {
   rpa: { icon: Sparkles, color: "text-red-500" },
@@ -17,10 +18,12 @@ const HIT_STYLES: Record<CollectionHitId, { icon: LucideIcon; color: string }> =
 
 interface HitsTilesProps {
   counts: Record<CollectionHitId, number>;
+  /** Active dashboard scope, carried by the drill-down links. */
+  scope: DashboardScope;
 }
 
 /** Dashboard "hits" row: valued combinations, each opening the matching collection filter. */
-export async function HitsTiles({ counts }: HitsTilesProps) {
+export async function HitsTiles({ counts, scope }: HitsTilesProps) {
   const { t } = await getTranslations();
 
   return (
@@ -34,7 +37,7 @@ export async function HitsTiles({ counts }: HitsTilesProps) {
           return (
             <Link
               key={hit.id}
-              href={hitCollectionHref(hit)}
+              href={withScopeHref(hitCollectionHref(hit), scope)}
               className="min-w-0 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
             >
               <div className="mb-2 flex min-w-0 items-center gap-2">

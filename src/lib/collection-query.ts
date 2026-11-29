@@ -68,6 +68,44 @@ const filterValueSchema = z.string().trim().max(128).catch("");
 /** Upper bound accepted for a print-run filter (`serialMin` / `serialMax`). */
 const SERIAL_FILTER_MAX = 100_000;
 
+/**
+ * Period on the date the card was added (`opening_date`): last 12 months, one calendar
+ * year (`"2024"`), or all time (`""`).
+ */
+export type CollectionPeriod = "" | "12m" | `${number}`;
+
+const PERIOD_YEAR_REGEX = /^(19|20)\d{2}$/;
+
+/** Validates a period URL param (`12m` or a 4-digit year); anything else is all time. */
+export function parseCollectionPeriod(raw: string | null | undefined): CollectionPeriod {
+  const value = raw?.trim() ?? "";
+  if (value === "12m") return "12m";
+  if (PERIOD_YEAR_REGEX.test(value)) return value as `${number}`;
+  return "";
+}
+
+/** `YYYYMMDD` integer of a date (local time), as stored in `opening_date_sort`. */
+function toDateSortValue(date: Date): number {
+  return date.getFullYear() * 10_000 + (date.getMonth() + 1) * 100 + date.getDate();
+}
+
+/**
+ * Inclusive `opening_date_sort` bounds of a period, or null for all time. The last 12
+ * months run from the same day one year ago up to today.
+ */
+export function periodDateSortRange(
+  period: CollectionPeriod,
+  now: Date = new Date()
+): { from: number; to: number } | null {
+  if (period === "") return null;
+  if (period === "12m") {
+    const start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+    return { from: toDateSortValue(start), to: toDateSortValue(now) };
+  }
+  const year = Number(period);
+  return { from: year * 10_000 + 101, to: year * 10_000 + 1231 };
+}
+
 /** Position of the card's serial in its print run (`first` = #1, `last` = #N of N). */
 export type SerialPositionFilter = "" | "first" | "last";
 
@@ -109,6 +147,8 @@ export interface CollectionListQuery {
   serialMax: number | null;
   /** First (#1) or last (#N/N) serial of a numbered run, excluding 1/1. */
   serialPosition: SerialPositionFilter;
+  /** Period on the date the card was added; cards without a date are left out. */
+  period: CollectionPeriod;
   page: number;
   pageSize: number;
   sort: CollectionSortKey;
@@ -209,6 +249,7 @@ export function parseCollectionSearchParams(
     serialMin: parseSerialBound(params.get("serialMin")),
     serialMax: parseSerialBound(params.get("serialMax")),
     serialPosition: serialPositionSchema.safeParse(params.get("serialPosition")).data ?? "",
+    period: parseCollectionPeriod(params.get("period")),
     page,
     pageSize,
     sort,
@@ -218,8 +259,22 @@ export function parseCollectionSearchParams(
 
 /** Parameterised SQL `WHERE` clause for the collection filters (full-text search included). */
 export function buildCollectionWhereClause(
-  query: CollectionListQuery
+  query: CollectionListQuery,
+  now: Date = new Date()
 ): CollectionSqlClause {
+  const { clauses, params } = buildCollectionConditions(query, now);
+  const whereSql = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  return { whereSql, params };
+}
+
+/**
+ * SQL conditions (to be joined with `AND`) and their parameters for the collection
+ * filters; shared by the collection list and the dashboard scope.
+ */
+export function buildCollectionConditions(
+  query: CollectionListQuery,
+  now: Date = new Date()
+): { clauses: string[]; params: (string | number)[] } {
   const clauses: string[] = [];
   const params: (string | number)[] = [];
 
@@ -301,7 +356,12 @@ export function buildCollectionWhereClause(
     }
   }
 
-  const whereSql = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-  return { whereSql, params };
+  const range = periodDateSortRange(query.period, now);
+  if (range) {
+    clauses.push("opening_date_sort BETWEEN ? AND ?");
+    params.push(range.from, range.to);
+  }
+
+  return { clauses, params };
 }
 

@@ -3,6 +3,7 @@ import {
   getCollectionStats,
   getDashboardChartData,
   getHitCounts,
+  getOpeningYears,
   getInvestmentPortfolio,
   getRarityStats,
   getRecentCards,
@@ -20,6 +21,20 @@ import { IncomingShipmentsWidget } from "@/components/incoming-shipments-widget"
 import { InvestmentSummaryTile } from "@/components/investments/investment-summary-tile";
 import { ChartSkeleton } from "@/components/skeletons/page-skeletons";
 import { RaritySection } from "@/components/rarity/rarity-section";
+import { DashboardScopeControls } from "@/components/dashboard-scope-controls";
+import { parseDashboardScope } from "@/lib/dashboard-scope";
+
+type DashboardSearchParams = Record<string, string | string[] | undefined>;
+
+/** First value of each search param, as `URLSearchParams`. */
+function toSearchParams(params: DashboardSearchParams): URLSearchParams {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first) searchParams.set(key, first);
+  }
+  return searchParams;
+}
 
 const DashboardCharts = dynamic(
   () =>
@@ -27,11 +42,16 @@ const DashboardCharts = dynamic(
   { loading: () => <ChartSkeleton /> }
 );
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<DashboardSearchParams>;
+}) {
+  const scope = parseDashboardScope(toSearchParams((await searchParams) ?? {}));
   const references = getReferences();
   const [stats, recentCards, activeShipments] = await Promise.all([
-    Promise.resolve(getCollectionStats()),
-    Promise.resolve(getRecentCards(8)),
+    Promise.resolve(getCollectionStats(scope)),
+    Promise.resolve(getRecentCards(8, scope)),
     Promise.resolve(getShipments(false)),
   ]);
   const { t, locale } = await getTranslations();
@@ -43,9 +63,11 @@ export default async function DashboardPage() {
         title={t("dashboard.title")}
         subtitle={t("dashboard.subtitle")}
       />
+      <DashboardScopeControls scope={scope} years={getOpeningYears()} />
 
       <StatsCards
         stats={stats}
+        scope={scope}
         labels={{
           total: t("dashboard.stats.total"),
           autographs: t("dashboard.stats.autographs"),
@@ -55,10 +77,11 @@ export default async function DashboardPage() {
           tradable: t("dashboard.stats.tradable"),
         }}
       />
-      <HitsTiles counts={getHitCounts()} />
+      <HitsTiles counts={getHitCounts(scope)} scope={scope} />
       <LeagueSummary
         nba={stats.total - stats.wnba}
         wnba={stats.wnba}
+        scope={scope}
         labels={{
           title: t("dashboard.league.title"),
           nba: t("dashboard.league.nba"),
@@ -85,10 +108,11 @@ export default async function DashboardPage() {
           overdueDays: t("dashboard.incoming.overdueDays"),
         }}
       />
-      <InvestmentSummaryTile portfolio={getInvestmentPortfolio(locale)} />
-      <RaritySection rarity={getRarityStats()} />
+      <InvestmentSummaryTile portfolio={getInvestmentPortfolio(locale, scope)} />
+      <RaritySection rarity={getRarityStats(10, scope)} scope={scope} />
       <DashboardCharts
-        chartData={getDashboardChartData(references, locale)}
+        chartData={getDashboardChartData(references, locale, scope)}
+        scope={scope}
       />
       <RecentCards
         cards={recentCards}
