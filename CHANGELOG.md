@@ -1,3 +1,9 @@
+# [2.13.0](https://github.com/mcinquin/hobbyhoops/compare/v2.12.0...v2.13.0) (2026-11-29)
+
+### Features
+
+* **dashboard:** dashboard-wide league and period filters ([e87979e](https://github.com/mcinquin/hobbyhoops/commit/e87979e7c2832e16f46cd94df2ea211e4741ff09)), closes [#312](https://github.com/mcinquin/hobbyhoops/issues/312)
+
 # [2.12.0](https://github.com/mcinquin/hobbyhoops/compare/v2.11.0...v2.12.0) (2026-11-27)
 
 ### Features
