@@ -1,3 +1,9 @@
+## [2.13.3](https://github.com/mcinquin/hobbyhoops/compare/v2.13.2...v2.13.3) (2026-11-30)
+
+### Dependencies
+
+* **deps:** bump lucide-react from 1.81.0 to 1.82.0 ([7ed414d](https://github.com/mcinquin/hobbyhoops/commit/7ed414df316d258988f91bb96383351f4dd81f41))
+
 ## [2.13.2](https://github.com/mcinquin/hobbyhoops/compare/v2.13.1...v2.13.2) (2026-11-30)
 
 ### Dependencies
