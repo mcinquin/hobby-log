@@ -31,6 +31,11 @@ updates:
     directory: /
     schedule:
       interval: daily
+    # ci(deps) au lieu de build(deps) : les actions n'entrent pas dans l'image
+    # Docker, donc pas de release (cf. release.config.cjs).
+    commit-message:
+      prefix: ci
+      include: scope
     groups:
       security:
         applies-to: security-updates
