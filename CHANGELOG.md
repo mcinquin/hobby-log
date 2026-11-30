@@ -1,3 +1,9 @@
+## [2.13.1](https://github.com/mcinquin/hobbyhoops/compare/v2.13.0...v2.13.1) (2026-11-30)
+
+### Dependencies
+
+* **deps-dev:** bump the dev-tools group with 3 updates ([db9c52f](https://github.com/mcinquin/hobbyhoops/commit/db9c52f883a8031f49d0ae8fd054a87ec3ae109f))
+
 # [2.13.0](https://github.com/mcinquin/hobbyhoops/compare/v2.12.0...v2.13.0) (2026-11-29)
 
 ### Features
