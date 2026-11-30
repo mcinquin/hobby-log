@@ -1,14 +1,12 @@
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
+const {
+  devDependencyReleaseAnalyzer,
+  isDependencyCommit,
+} = require("./scripts/lib/release-dependency-rules.cjs");
 
 const COMMIT_HASH_LENGTH = 7;
 const DEPENDENCY_SECTION = "Dependencies";
-
-/** Un commit de mise à jour de dépendances (chore/build sur deps|deps-dev). */
-function isDependencyCommit(commit) {
-  const isDepsScope = commit.scope === "deps" || commit.scope === "deps-dev";
-  return isDepsScope && (commit.type === "build" || commit.type === "chore");
-}
 
 // Transform basé sur le préset `conventional-changelog-angular`, étendu pour
 // regrouper les commits de dépendances dans une section « Dependencies » (qui
@@ -110,18 +108,21 @@ module.exports = {
     [
       "@semantic-release/commit-analyzer",
       {
-        // Les mises à jour de dépendances déclenchent un patch, que ce soit via
-        // chore(deps)/chore(deps-dev) ou via les commits Dependabot
-        // build(deps)/build(deps-dev). Les règles personnalisées sont évaluées
-        // avant les règles par défaut (feat → minor, fix → patch).
+        // Les deps de prod (build/chore(deps)) déclenchent un patch. Les
+        // deps-dev ne déclenchent rien : elles n'entrent pas dans l'image.
+        // Les règles personnalisées sont évaluées avant les règles par défaut
+        // (feat → minor, fix → patch).
         releaseRules: [
           { type: "chore", scope: "deps", release: "patch" },
-          { type: "chore", scope: "deps-dev", release: "patch" },
+          { type: "chore", scope: "deps-dev", release: false },
           { type: "build", scope: "deps", release: "patch" },
-          { type: "build", scope: "deps-dev", release: "patch" },
+          { type: "build", scope: "deps-dev", release: false },
         ],
       },
     ],
+    // Exception : les devDeps Tailwind génèrent le CSS livré → patch.
+    // Cf. scripts/lib/release-dependency-rules.cjs.
+    devDependencyReleaseAnalyzer,
     [
       "@semantic-release/release-notes-generator",
       {
