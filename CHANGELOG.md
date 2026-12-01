@@ -1,3 +1,10 @@
+## [2.13.4](https://github.com/mcinquin/hobbyhoops/compare/v2.13.3...v2.13.4) (2026-12-01)
+
+### Dependencies
+
+* **deps-dev:** bump eslint ([997ccfb](https://github.com/mcinquin/hobbyhoops/commit/997ccfbdb208f5896f61b3909b71019379f83106))
+* **deps:** bump recharts from 3.11.1 to 3.11.2 ([866d686](https://github.com/mcinquin/hobbyhoops/commit/866d686a72de481c5efc24a7d832011cd234c66b))
+
 ## [2.13.3](https://github.com/mcinquin/hobbyhoops/compare/v2.13.2...v2.13.3) (2026-11-30)
 
 ### Dependencies
