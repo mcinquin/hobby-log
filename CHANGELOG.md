@@ -1,3 +1,11 @@
+## [2.13.5](https://github.com/mcinquin/hobbyhoops/compare/v2.13.4...v2.13.5) (2026-12-02)
+
+### Dependencies
+
+* **deps-dev:** bump cross-spawn ([72d096e](https://github.com/mcinquin/hobbyhoops/commit/72d096ec40355802c45676543e24c848490f8087))
+* **deps-dev:** bump the dev-tools group with 3 updates ([02da6ba](https://github.com/mcinquin/hobbyhoops/commit/02da6bad1036b3f0dfae31563f630f45b9a46638))
+* **deps:** bump lucide-react from 1.82.0 to 1.83.0 ([1920e3d](https://github.com/mcinquin/hobbyhoops/commit/1920e3ddbbcd6ed533d8e1610ef6626dcdb14e1e))
+
 ## [2.13.4](https://github.com/mcinquin/hobbyhoops/compare/v2.13.3...v2.13.4) (2026-12-01)
 
 ### Dependencies
