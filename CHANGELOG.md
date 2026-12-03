@@ -1,3 +1,9 @@
+## [2.13.6](https://github.com/mcinquin/hobbyhoops/compare/v2.13.5...v2.13.6) (2026-12-03)
+
+### Dependencies
+
+* **deps:** bump recharts from 3.11.2 to 3.11.3 ([76bf66f](https://github.com/mcinquin/hobbyhoops/commit/76bf66fccaa38e48c1a01a66750e37c478a7d7af))
+
 ## [2.13.5](https://github.com/mcinquin/hobbyhoops/compare/v2.13.4...v2.13.5) (2026-12-02)
 
 ### Dependencies
