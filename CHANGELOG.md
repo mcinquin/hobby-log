@@ -1,3 +1,9 @@
+## [2.13.8](https://github.com/mcinquin/hobbyhoops/compare/v2.13.7...v2.13.8) (2026-12-04)
+
+### Dependencies
+
+* **deps:** bump tailwind-merge from 3.7.1 to 3.7.2 ([bc554e0](https://github.com/mcinquin/hobbyhoops/commit/bc554e07a6480ec376fc0eed10f78f56907f9dd9))
+
 ## [2.13.7](https://github.com/mcinquin/hobbyhoops/compare/v2.13.6...v2.13.7) (2026-12-03)
 
 ### Dependencies
