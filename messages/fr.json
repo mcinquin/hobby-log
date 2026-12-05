@@ -1007,6 +1007,53 @@
     "valuationDateInvalid": "Date de cote invalide.",
     "valuationNotFound": "Cote introuvable.",
     "askingPriceInvalid": "Prix demandé invalide (montant positif, 2 décimales max, ex. 25,00).",
-    "askingCurrencyInvalid": "Devise du prix demandé invalide (code ISO à 3 lettres, ex. EUR)."
+    "askingCurrencyInvalid": "Devise du prix demandé invalide (code ISO à 3 lettres, ex. EUR).",
+    "shareLinkNotFound": "Lien de partage introuvable."
+  },
+  "share": {
+    "button": "Partager cette sélection",
+    "dialogTitle": "Partager cette sélection",
+    "dialogDescription": "Crée un lien public, en lecture seule et en anglais, vers les cartes correspondant aux filtres actuels. Seuls les champs de vente sont visibles (jamais le prix d'achat, les notes ni le rangement).",
+    "titleLabel": "Titre affiché (optionnel)",
+    "titlePlaceholder": "ex. Panini Prizm à vendre",
+    "tradableOnly": "Uniquement les cartes échangeables",
+    "tradableOnlyHint": "Recommandé : évite de partager toute la collection par erreur.",
+    "expiryLabel": "Expiration",
+    "expiryDays": "{count} jour(s)",
+    "filtersHint": "Les filtres sont réappliqués à chaque visite : une carte vendue ou retirée des échangeables disparaît du lien.",
+    "create": "Créer le lien",
+    "creating": "Création…",
+    "linkLabel": "Lien de partage",
+    "copy": "Copier le lien",
+    "copyNow": "Copiez ce lien maintenant : pour des raisons de sécurité, il ne pourra plus être affiché.",
+    "manageHint": "Révoquez-le à tout moment depuis",
+    "manageLink": "Mon compte",
+    "done": "Terminé",
+    "manager": {
+      "title": "Liens de vente partagés",
+      "subtitle": "Liens publics en lecture seule. Le lien lui-même n'est pas conservé : seul son créateur l'a vu.",
+      "empty": "Aucun lien créé. Utilisez « Partager cette sélection » dans la collection.",
+      "untitled": "Sans titre",
+      "status": {
+        "active": "Actif",
+        "expired": "Expiré",
+        "revoked": "Révoqué"
+      },
+      "cards": "{count} carte(s)",
+      "expires": "expire le {date}",
+      "viewed": "{count} visite(s), dernière le {date}",
+      "neverViewed": "jamais consulté",
+      "revoke": "Révoquer"
+    },
+    "public": {
+      "defaultTitle": "Cards for sale",
+      "count": "{count} card(s)",
+      "validUntil": "Link valid until {date}",
+      "truncated": "Showing the first {shown} cards.",
+      "empty": "No cards are available right now.",
+      "makeOffer": "Make an offer",
+      "footer": "Prices and availability may change. Contact the seller to buy.",
+      "rateLimited": "Too many requests. Please try again later."
+    }
   }
 }

@@ -9,6 +9,8 @@ const pwaLogger = getClientLogger("pwa");
 export function PwaRegister() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    // Public sale pages are opened by buyers: no service worker on their device.
+    if (window.location.pathname.startsWith("/s/")) return;
 
     navigator.serviceWorker
       .register("/sw.js", { scope: "/" })

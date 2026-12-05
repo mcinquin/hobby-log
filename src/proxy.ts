@@ -39,6 +39,17 @@ function copySearchParams(source: URL, target: URL): URL {
   return target;
 }
 
+/** Public read-only sale pages (`/s/<token>`): the page itself validates the token. */
+const PUBLIC_SHARE_PREFIX = "/s/";
+
+/** Headers of public sale pages: never indexed, cached or leaked as referrer. */
+function applyPublicShareHeaders(response: NextResponse): NextResponse {
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
+}
+
 function unauthenticatedEntryUrl(request: NextRequest, fromPath: string): URL {
   const url = buildPublicRequestUrl(request, "/");
   if (fromPath !== "/") {
@@ -103,6 +114,11 @@ export function proxy(request: NextRequest) {
 
   const pageMisconfigured = authMisconfiguredPageResponse(request);
   if (pageMisconfigured) return pageMisconfigured;
+
+  // No session needed nor refreshed: the token is the only credential, checked by the page.
+  if (pathname.startsWith(PUBLIC_SHARE_PREFIX)) {
+    return applyPublicShareHeaders(nextWithCsp(request));
+  }
 
   if (pathname === "/login") {
     const home = copySearchParams(

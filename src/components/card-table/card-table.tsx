@@ -25,6 +25,7 @@ import {
 import { useTranslations } from "@/i18n/client";
 import { CardTableFilters } from "./card-table-filters";
 import { ActiveFilterChips } from "./active-filter-chips";
+import { ShareSelectionDialog } from "@/components/share/share-selection-dialog";
 import { CardTableMobileList } from "./card-table-mobile-list";
 import { useCardTableColumns } from "./use-card-table-columns";
 import { useAdjacentPagePrefetch } from "./use-adjacent-page-prefetch";
@@ -87,13 +88,16 @@ export function CardTable({
           onColumnFilter={updateColumnFilter}
         />
 
-        <div className="text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>
           {t("cards.count", { count: totalCount })}
           {totalCount > cards.length &&
             ` · ${t("cards.pageSlice", {
               from: pageStart + 1,
               to: pageStart + cards.length,
             })}`}
+          </span>
+          <ShareSelectionDialog filters={filters} />
         </div>
         <ActiveFilterChips urlFilters={urlFilters} badgeLabels={badgeLabels} />
       </div>

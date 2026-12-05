@@ -18,6 +18,26 @@ import {
 } from "./types";
 import { getCachedReferences } from "./references-cache";
 import {
+  insertShareLink,
+  readActiveShareLinkByHash,
+  readShareLinks,
+  recordShareLinkView,
+  revokeShareLink,
+} from "./db";
+import {
+  SHARE_LINK_MAX_CARDS,
+  shareLinkExpiry,
+  toPublicSaleCard,
+  type PublicSaleCard,
+  type ShareLink,
+} from "./share-links";
+import {
+  createShareLinkId,
+  createShareToken,
+  hashShareToken,
+  isShareTokenFormat,
+} from "./share-link-token";
+import {
   ALL_TIME_SCOPE,
   dashboardScopeConditions,
   withScopeFilters,
@@ -42,7 +62,9 @@ import { MANUAL_VALUATION_SOURCE } from "./valuation/provider";
 import { deleteAllCardPhotos, deleteLocalPhotoIfStored } from "./card-photo-storage";
 import {
   buildCollectionWhereClause,
+  collectionFiltersToSearchParams,
   COLLECTION_SORT_SQL,
+  parseCollectionSearchParams,
   type CollectionListQuery,
 } from "./collection-query";
 import {
@@ -636,4 +658,81 @@ export function editFrNbaPlayer(
 /** Health probe for the data layer. */
 export function getDataHealth(): { ok: boolean } {
   return getDatabaseHealth();
+}
+
+/** Collection filters saved on a share link. */
+function shareLinkWhere(filters: string) {
+  return buildCollectionWhereClause(parseCollectionSearchParams(new URLSearchParams(filters)));
+}
+
+/**
+ * Creates a public sale link for collection filters. The token is returned once (only
+ * its hash is stored), to build the URL given to the owner.
+ */
+export function createSaleShareLink(input: {
+  title: string;
+  filters: CollectionListQuery;
+  expiresInDays: number;
+  now?: number;
+}): { link: ShareLink; token: string } {
+  const now = input.now ?? Date.now();
+  const token = createShareToken();
+  const link = insertShareLink({
+    id: createShareLinkId(),
+    tokenHash: hashShareToken(token),
+    title: input.title.trim(),
+    filters: collectionFiltersToSearchParams(input.filters).toString(),
+    createdAt: now,
+    expiresAt: shareLinkExpiry(input.expiresInDays, now),
+  });
+  return { link, token };
+}
+
+/** The owner's links, newest first, each with the number of cards it currently shows. */
+export function listSaleShareLinks(): (ShareLink & { cardCount: number })[] {
+  return readShareLinks().map((link) => {
+    const { whereSql, params } = shareLinkWhere(link.filters);
+    return { ...link, cardCount: Math.min(countCards(whereSql, params), SHARE_LINK_MAX_CARDS) };
+  });
+}
+
+/** Revokes a link; false when unknown or already revoked. */
+export function revokeSaleShareLink(id: string, now: number = Date.now()): boolean {
+  return revokeShareLink(id, now);
+}
+
+/** What a public sale page shows: whitelisted card fields only. */
+export interface PublicSalePage {
+  title: string;
+  expiresAt: number;
+  cards: PublicSaleCard[];
+  totalCount: number;
+}
+
+/**
+ * Resolves a public token to its sale page and records the visit. Unknown, malformed,
+ * expired and revoked tokens all return null (same 404 for the visitor).
+ */
+export function getPublicSalePage(
+  token: string,
+  now: number = Date.now()
+): PublicSalePage | null {
+  if (!isShareTokenFormat(token)) return null;
+  const link = readActiveShareLinkByHash(hashShareToken(token), now);
+  if (!link) return null;
+
+  recordShareLinkView(link.id, now);
+  const { whereSql, params } = shareLinkWhere(link.filters);
+  const cards = queryCardsPage(whereSql, params, {
+    sortColumn: "player",
+    sortDesc: false,
+    limit: SHARE_LINK_MAX_CARDS,
+    offset: 0,
+  });
+  return {
+    title: link.title,
+    expiresAt: link.expiresAt,
+    cards: cards.map(toPublicSaleCard),
+    totalCount: countCards(whereSql, params),
+  };
 }
