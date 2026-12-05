@@ -1,3 +1,9 @@
+# [2.14.0](https://github.com/mcinquin/hobbyhoops/compare/v2.13.8...v2.14.0) (2026-12-05)
+
+### Features
+
+* **collection:** asking price on cards ([50d656c](https://github.com/mcinquin/hobbyhoops/commit/50d656c8d0cf1df80b67b87e43eddf37d63cc0ef)), closes [#352](https://github.com/mcinquin/hobbyhoops/issues/352)
+
 ## [2.13.8](https://github.com/mcinquin/hobbyhoops/compare/v2.13.7...v2.13.8) (2026-12-04)
 
 ### Dependencies
