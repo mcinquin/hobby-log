@@ -32,7 +32,7 @@ import {
   importReferences,
 } from "./reference-rows";
 
-const SCHEMA_VERSION = 23;
+const SCHEMA_VERSION = 24;
 
 /** Version de schéma attendue par le code déployé (migrations SQLite). */
 export const EXPECTED_SCHEMA_VERSION = SCHEMA_VERSION;
@@ -163,7 +163,26 @@ export function initSchema(db: AppDatabase): void {
     );
   `);
   db.exec(CARD_VALUATIONS_TABLE_SQL);
+  db.exec(SHARE_LINKS_TABLE_SQL);
 }
+
+/**
+ * Public read-only sale links. Only the SHA-256 of the token is stored; `filters` holds
+ * the collection filters as a URL query string.
+ */
+const SHARE_LINKS_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS share_links (
+    id TEXT PRIMARY KEY,
+    token_hash TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL DEFAULT '',
+    filters TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    last_viewed_at INTEGER,
+    view_count INTEGER NOT NULL DEFAULT 0
+  );
+`;
 
 /** Valuation readings of investment cards (latest reading = current value). */
 const CARD_VALUATIONS_TABLE_SQL = `
@@ -443,6 +462,11 @@ export function runSchemaMigrations(db: AppDatabase): void {
       if (!cardsTableHasColumn(db, "asking_currency")) {
         db.exec("ALTER TABLE cards ADD COLUMN asking_currency TEXT");
       }
+    }
+
+    if (version < 24) {
+      dbLogger.info({ msg: "Applying v24: public sale links" });
+      db.exec(SHARE_LINKS_TABLE_SQL);
     }
 
     setSchemaVersion(db, SCHEMA_VERSION);

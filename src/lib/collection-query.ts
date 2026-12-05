@@ -257,6 +257,31 @@ export function parseCollectionSearchParams(
   });
 }
 
+/**
+ * Serialises the filters only (search, columns, tags, print run, period) to URL params,
+ * defaults omitted; pagination and sort are left out.
+ */
+export function collectionFiltersToSearchParams(
+  query: CollectionListQuery
+): URLSearchParams {
+  const params = new URLSearchParams();
+  if (query.search) params.set("q", query.search);
+  if (query.player) params.set("player", query.player);
+  if (query.team) params.set("team", query.team);
+  if (query.year) params.set("year", query.year);
+  if (query.brand) params.set("brand", query.brand);
+  if (query.set) params.set("set", query.set);
+  if (query.variation) params.set("variation", query.variation);
+  for (const tag of query.tags) {
+    params.append("tag", tag);
+  }
+  if (query.serialMin != null) params.set("serialMin", String(query.serialMin));
+  if (query.serialMax != null) params.set("serialMax", String(query.serialMax));
+  if (query.serialPosition) params.set("serialPosition", query.serialPosition);
+  if (query.period) params.set("period", query.period);
+  return params;
+}
+
 /** Parameterised SQL `WHERE` clause for the collection filters (full-text search included). */
 export function buildCollectionWhereClause(
   query: CollectionListQuery,

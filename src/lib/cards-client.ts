@@ -1,6 +1,7 @@
 import { API_FETCH_OPTS, parseApiErrorMessage } from "@/lib/api-fetch";
 import {
   COLLECTION_PAGE_SIZE,
+  collectionFiltersToSearchParams,
   type CollectionListQuery,
 } from "@/lib/collection-query";
 import type {
@@ -27,21 +28,7 @@ export function collectionQueryToSearchParams(
   query: CollectionListQuery,
   options?: { persistPageSize?: boolean }
 ): URLSearchParams {
-  const params = new URLSearchParams();
-  if (query.search) params.set("q", query.search);
-  if (query.player) params.set("player", query.player);
-  if (query.team) params.set("team", query.team);
-  if (query.year) params.set("year", query.year);
-  if (query.brand) params.set("brand", query.brand);
-  if (query.set) params.set("set", query.set);
-  if (query.variation) params.set("variation", query.variation);
-  for (const tag of query.tags) {
-    params.append("tag", tag);
-  }
-  if (query.serialMin != null) params.set("serialMin", String(query.serialMin));
-  if (query.serialMax != null) params.set("serialMax", String(query.serialMax));
-  if (query.serialPosition) params.set("serialPosition", query.serialPosition);
-  if (query.period) params.set("period", query.period);
+  const params = collectionFiltersToSearchParams(query);
   if (query.page > 1) params.set("page", String(query.page));
   if (
     options?.persistPageSize ||
