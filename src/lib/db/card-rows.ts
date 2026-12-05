@@ -23,7 +23,7 @@ export const CARD_LIST_COLUMNS = `
   autograph, memorabilia, serial_number, serial_current, serial_total,
   card_number, grading, opening_date, protection, storage, tradable, rookie, wnba, notes,
   purchase_price_cents, purchase_currency, investment, purchase_fees_cents,
-  sold_at, sale_price_cents, sale_fees_cents
+  sold_at, sale_price_cents, sale_fees_cents, asking_price_cents, asking_currency
 `.trim();
 
 function nullableCents(value: unknown): number | null {
@@ -78,6 +78,11 @@ export function rowToCardListItem(row: Record<string, unknown>): CardListItem {
     soldAt: row.sold_at == null ? null : String(row.sold_at),
     salePriceCents: nullableCents(row.sale_price_cents),
     saleFeesCents: nullableCents(row.sale_fees_cents),
+    askingPriceCents: nullableCents(row.asking_price_cents),
+    askingCurrency:
+      row.asking_price_cents == null || row.asking_currency == null
+        ? null
+        : String(row.asking_currency),
   });
 }
 
@@ -156,6 +161,11 @@ export function cardToRow(card: Card): Record<string, SqlInputValue> {
     sold_at: normalized.soldAt ?? null,
     sale_price_cents: normalized.salePriceCents ?? null,
     sale_fees_cents: normalized.saleFeesCents ?? null,
+    asking_price_cents: normalized.askingPriceCents ?? null,
+    asking_currency:
+      normalized.askingPriceCents == null
+        ? null
+        : (normalizeCurrency(normalized.askingCurrency) ?? DEFAULT_CURRENCY),
     opening_date_sort: derived.opening_date_sort,
     search_text: derived.search_text,
   };
@@ -168,6 +178,7 @@ export const CARD_INSERT_SQL = `
     card_number, grading, opening_date, protection, storage, photo_front, photo_back,
     tradable, rookie, wnba, notes, purchase_price_cents, purchase_currency,
     investment, purchase_fees_cents, sold_at, sale_price_cents, sale_fees_cents,
+    asking_price_cents, asking_currency,
     opening_date_sort, search_text
   ) VALUES (
     @id, @player, @team, @year, @brand, @set_name, @variation,
@@ -175,6 +186,7 @@ export const CARD_INSERT_SQL = `
     @card_number, @grading, @opening_date, @protection, @storage, @photo_front, @photo_back,
     @tradable, @rookie, @wnba, @notes, @purchase_price_cents, @purchase_currency,
     @investment, @purchase_fees_cents, @sold_at, @sale_price_cents, @sale_fees_cents,
+    @asking_price_cents, @asking_currency,
     @opening_date_sort, @search_text
   )
 `;
@@ -222,6 +234,8 @@ export const CARD_UPDATE_SQL = `
     sold_at = @sold_at,
     sale_price_cents = @sale_price_cents,
     sale_fees_cents = @sale_fees_cents,
+    asking_price_cents = @asking_price_cents,
+    asking_currency = @asking_currency,
     opening_date_sort = @opening_date_sort,
     search_text = @search_text
   WHERE id = @id

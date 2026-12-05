@@ -34,6 +34,8 @@ export const CARD_FORM_STEP_FIELDS = {
     "purchasePriceCents",
     "purchaseCurrency",
     "purchaseFeesCents",
+    "askingPriceCents",
+    "askingCurrency",
     "tradable",
     "investment",
     "soldAt",

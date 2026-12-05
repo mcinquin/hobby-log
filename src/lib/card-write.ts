@@ -99,6 +99,7 @@ export function prepareCardWriteInput(input: unknown): Record<string, unknown> {
     wnba: Boolean(raw.wnba),
     notes: asTrimmedString(raw.notes),
     ...prepareCardAmounts(raw),
+    ...prepareAskingPrice(raw),
   };
 
   const id = asTrimmedString(raw.id);
@@ -150,6 +151,20 @@ function prepareCardAmounts(raw: Record<string, unknown>): CardAmounts {
   };
 }
 
+/**
+ * Asking price and its own currency (independent of the purchase currency): no currency
+ * without a price, EUR by default with one.
+ */
+function prepareAskingPrice(
+  raw: Record<string, unknown>
+): Pick<Card, "askingPriceCents" | "askingCurrency"> {
+  const askingPriceCents = asAmountCents(raw.askingPriceCents);
+  if (askingPriceCents == null) return { askingPriceCents: null, askingCurrency: null };
+  const currency =
+    typeof raw.askingCurrency === "string" ? normalizeCurrency(raw.askingCurrency) : null;
+  return { askingPriceCents, askingCurrency: currency ?? DEFAULT_CURRENCY };
+}
+
 /** Builds the API payload from the card form state. */
 export function buildCardWritePayload(
   form: Partial<Card>,
@@ -188,6 +203,8 @@ export function buildCardWritePayload(
       soldAt: asNullableString(form.soldAt),
       salePriceCents: form.salePriceCents ?? null,
       saleFeesCents: form.saleFeesCents ?? null,
+      askingPriceCents: form.askingPriceCents ?? null,
+      askingCurrency: asNullableString(form.askingCurrency),
     })
   );
 }

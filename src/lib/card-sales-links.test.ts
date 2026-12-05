@@ -38,6 +38,8 @@ const sampleCard: CardListItem = {
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
 };
 
 describe("cardComparableSalesQuery", () => {

@@ -104,17 +104,19 @@ const nullableSaleDate = z
     "errors.saleDateInvalid"
   );
 
-const nullablePurchaseCurrency = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .max(3, "errors.purchaseCurrencyInvalid")
-  .nullish()
-  .transform((value) => (value == null || value === "" ? null : value))
-  .refine(
-    (value) => value === null || CURRENCY_CODE_REGEX.test(value),
-    "errors.purchaseCurrencyInvalid"
-  );
+/** Optional ISO 4217 currency code, with its own error message. */
+function nullableCurrency(message: string) {
+  return z
+    .string()
+    .trim()
+    .toUpperCase()
+    .max(3, message)
+    .nullish()
+    .transform((value) => (value == null || value === "" ? null : value))
+    .refine((value) => value === null || CURRENCY_CODE_REGEX.test(value), message);
+}
+
+const nullablePurchaseCurrency = nullableCurrency("errors.purchaseCurrencyInvalid");
 
 const cardFields = {
   player: z.string().trim().min(1).max(160),
@@ -146,6 +148,8 @@ const cardFields = {
   soldAt: nullableSaleDate,
   salePriceCents: nullableAmountCents("errors.salePriceInvalid"),
   saleFeesCents: nullableAmountCents("errors.saleFeesInvalid"),
+  askingPriceCents: nullableAmountCents("errors.askingPriceInvalid"),
+  askingCurrency: nullableCurrency("errors.askingCurrencyInvalid"),
 };
 
 /** A sale needs both its date and its price. */

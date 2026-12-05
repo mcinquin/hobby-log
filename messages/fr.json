@@ -646,7 +646,12 @@
     "activeSerialFirst": "N° 1 du tirage",
     "activeSerialLast": "Dernier du tirage",
     "activePeriod": "Période = {value}",
-    "periodLast12Months": "12 derniers mois"
+    "periodLast12Months": "12 derniers mois",
+    "askingPrice": "Prix demandé",
+    "askingPriceOptional": "Prix demandé (optionnel)",
+    "askingPricePlaceholder": "ex. 25,00",
+    "askingPriceHint": "Prix de vente affiché aux acheteurs. Le prix d'achat n'est jamais partagé.",
+    "askingCurrency": "Devise du prix demandé"
   },
   "admin": {
     "title": "Admin",
@@ -1000,6 +1005,8 @@
     "saleIncomplete": "Une vente demande une date et un prix.",
     "valuationInvalid": "Cote invalide (montant positif, 2 décimales max).",
     "valuationDateInvalid": "Date de cote invalide.",
-    "valuationNotFound": "Cote introuvable."
+    "valuationNotFound": "Cote introuvable.",
+    "askingPriceInvalid": "Prix demandé invalide (montant positif, 2 décimales max, ex. 25,00).",
+    "askingCurrencyInvalid": "Devise du prix demandé invalide (code ISO à 3 lettres, ex. EUR)."
   }
 }

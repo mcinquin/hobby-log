@@ -32,7 +32,7 @@ import {
   importReferences,
 } from "./reference-rows";
 
-const SCHEMA_VERSION = 22;
+const SCHEMA_VERSION = 23;
 
 /** Version de schéma attendue par le code déployé (migrations SQLite). */
 export const EXPECTED_SCHEMA_VERSION = SCHEMA_VERSION;
@@ -84,7 +84,9 @@ export function initSchema(db: AppDatabase): void {
       purchase_fees_cents INTEGER,
       sold_at TEXT,
       sale_price_cents INTEGER,
-      sale_fees_cents INTEGER
+      sale_fees_cents INTEGER,
+      asking_price_cents INTEGER,
+      asking_currency TEXT
     );
 
     CREATE TABLE IF NOT EXISTS users (
@@ -431,6 +433,16 @@ export function runSchemaMigrations(db: AppDatabase): void {
         }
       }
       db.exec(CARD_VALUATIONS_TABLE_SQL);
+    }
+
+    if (version < 23) {
+      dbLogger.info({ msg: "Applying v23: card asking price" });
+      if (!cardsTableHasColumn(db, "asking_price_cents")) {
+        db.exec("ALTER TABLE cards ADD COLUMN asking_price_cents INTEGER");
+      }
+      if (!cardsTableHasColumn(db, "asking_currency")) {
+        db.exec("ALTER TABLE cards ADD COLUMN asking_currency TEXT");
+      }
     }
 
     setSchemaVersion(db, SCHEMA_VERSION);

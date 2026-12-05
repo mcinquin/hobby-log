@@ -41,6 +41,10 @@ export interface Card {
   salePriceCents: number | null;
   /** Sale fees (platform, shipping) in cents; null when none. */
   saleFeesCents: number | null;
+  /** Price asked from a buyer, in cents; null when not for sale at a set price. */
+  askingPriceCents: number | null;
+  /** ISO 4217 code of the asking price (independent of `purchaseCurrency`); null without one. */
+  askingCurrency: string | null;
 }
 
 /** Carte sans photos — listes, pagination et fiches joueur. */

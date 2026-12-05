@@ -30,5 +30,7 @@ export const FIELD_LABEL_KEYS: Record<CardFormField, string> = {
   purchaseFeesCents: "cards.purchaseFees",
   soldAt: "cards.soldAt",
   salePriceCents: "cards.salePrice",
+  askingPriceCents: "cards.askingPrice",
+  askingCurrency: "cards.askingCurrency",
   saleFeesCents: "cards.saleFees",
 };

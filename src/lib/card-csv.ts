@@ -35,6 +35,8 @@ const CARD_CSV_COLUMNS = [
   "sold_at",
   "sale_price",
   "sale_fees",
+  "asking_price",
+  "asking_currency",
 ] as const;
 
 type CardCsvColumn = (typeof CARD_CSV_COLUMNS)[number];
@@ -137,6 +139,14 @@ const COLUMN_ALIASES: Record<string, CardCsvColumn> = {
   salefees: "sale_fees",
   frais_vente: "sale_fees",
   frais_de_vente: "sale_fees",
+  asking_price: "asking_price",
+  askingprice: "asking_price",
+  prix_demande: "asking_price",
+  prix_demandé: "asking_price",
+  asking_currency: "asking_currency",
+  askingcurrency: "asking_currency",
+  devise_demande: "asking_currency",
+  devise_demandée: "asking_currency",
 };
 
 export type CardCsvImportMode = "create" | "upsert";
@@ -226,6 +236,8 @@ function cardToCsvRow(card: Card): string[] {
     card.soldAt ?? "",
     formatCentsAsAmount(card.salePriceCents),
     formatCentsAsAmount(card.saleFeesCents),
+    formatCentsAsAmount(card.askingPriceCents),
+    card.askingPriceCents == null ? "" : (card.askingCurrency ?? ""),
   ];
 }
 
@@ -299,6 +311,8 @@ export function csvRowToWritePayload(
     soldAt: row.sold_at ?? "",
     salePriceCents: row.sale_price ?? "",
     saleFeesCents: row.sale_fees ?? "",
+    askingPriceCents: row.asking_price ?? "",
+    askingCurrency: row.asking_currency ?? "",
   });
 
   if (mode === "upsert" && rawId) {

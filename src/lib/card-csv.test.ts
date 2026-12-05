@@ -38,6 +38,8 @@ const sampleCard = (overrides: Partial<Card> = {}): Card => ({
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
   ...overrides,
 });
 
@@ -80,6 +82,33 @@ describe("parseCardCsv", () => {
   });
 });
 
+describe("asking price columns", () => {
+  it("exports and re-imports the asking price with its own currency", () => {
+    const card = sampleCard({
+      purchasePriceCents: 1000,
+      purchaseCurrency: "USD",
+      askingPriceCents: 2500,
+      askingCurrency: "EUR",
+    });
+    const csv = cardsToCsv([card]);
+    expect(csv.trim().split("\n")[1]?.endsWith(",25.00,EUR")).toBe(true);
+    const [row] = parseCardCsv(csv);
+    const payload = csvRowToWritePayload(row!.values, "create");
+    expect(payload.askingPriceCents).toBe(2500);
+    expect(payload.askingCurrency).toBe("EUR");
+    expect(payload.purchasePriceCents).toBe(1000);
+    expect(payload.purchaseCurrency).toBe("USD");
+  });
+
+  it("parses French aliases in bulk imports", () => {
+    const [row] = parseCardCsv(["joueur,prix_demandé,devise_demande", 'Test Player,"12,50",usd'].join("\n"));
+    const payload = csvRowToWritePayload(row!.values, "create");
+    expect(payload.askingPriceCents).toBe(1250);
+    expect(payload.askingCurrency).toBe("USD");
+    expect(payload.purchasePriceCents).toBeNull();
+  });
+});
+
 describe("purchase price columns", () => {
   it("exports the price as a decimal amount with its currency", () => {
     const csv = cardsToCsv([
@@ -87,8 +116,8 @@ describe("purchase price columns", () => {
       sampleCard({ id: "card-0002" }),
     ]);
     const lines = csv.trim().split("\n");
-    expect(lines[1]?.endsWith(",12.50,USD,false,,,,")).toBe(true);
-    expect(lines[2]?.endsWith(",From COMC,,,false,,,,")).toBe(true);
+    expect(lines[1]?.endsWith(",12.50,USD,false,,,,,,")).toBe(true);
+    expect(lines[2]?.endsWith(",From COMC,,,false,,,,,,")).toBe(true);
   });
 
   it("round-trips the price through export and import", () => {
