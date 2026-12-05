@@ -1,3 +1,9 @@
+# [2.15.0](https://github.com/mcinquin/hobbyhoops/compare/v2.14.0...v2.15.0) (2026-12-05)
+
+### Features
+
+* **collection:** public read-only sale links ([023d6a8](https://github.com/mcinquin/hobbyhoops/commit/023d6a81ed203616855df2cb672df74556da7f6e)), closes [#353](https://github.com/mcinquin/hobbyhoops/issues/353)
+
 # [2.14.0](https://github.com/mcinquin/hobbyhoops/compare/v2.13.8...v2.14.0) (2026-12-05)
 
 ### Features
