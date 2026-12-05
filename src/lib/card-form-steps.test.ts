@@ -60,6 +60,33 @@ describe("validateCardFormStep", () => {
   });
 });
 
+describe("asking price validation", () => {
+  it("belongs to the condition step", () => {
+    expect(stepOfField("askingPriceCents")).toBe("condition");
+    expect(stepOfField("askingCurrency")).toBe("condition");
+  });
+
+  it("rejects an unparseable amount with its own message", () => {
+    expect(
+      validateCardFormStep("condition", { askingPriceCents: Number.NaN }, "")
+    ).toEqual({
+      step: "condition",
+      field: "askingPriceCents",
+      messageKey: "errors.askingPriceInvalid",
+    });
+  });
+
+  it("rejects an invalid currency", () => {
+    expect(
+      validateCardFormStep(
+        "condition",
+        { askingPriceCents: 2500, askingCurrency: "EURO" },
+        ""
+      )?.messageKey
+    ).toBe("errors.askingCurrencyInvalid");
+  });
+});
+
 describe("purchase price validation", () => {
   it("belongs to the condition step", () => {
     expect(stepOfField("purchasePriceCents")).toBe("condition");

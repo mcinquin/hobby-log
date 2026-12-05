@@ -73,5 +73,7 @@ export function buildCardDraftFromShipment(
     soldAt: null,
     salePriceCents: null,
     saleFeesCents: null,
+    askingPriceCents: null,
+    askingCurrency: null,
   };
 }

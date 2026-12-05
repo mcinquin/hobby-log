@@ -2,8 +2,8 @@
 
 import { AmountInput } from "@/components/amount-input";
 import { Label } from "@/components/ui/label";
-import { DEFAULT_CURRENCY, PRICE_CURRENCIES } from "@/lib/money";
 import { useTranslations } from "@/i18n/client";
+import { CurrencySelect } from "./currency-select";
 import type { CardFormState } from "./use-card-form-state";
 
 interface PurchasePriceFieldProps {
@@ -18,12 +18,6 @@ interface PurchasePriceFieldProps {
 export function PurchasePriceField({ formId, state }: PurchasePriceFieldProps) {
   const t = useTranslations();
   const { form, update } = state;
-  const currency = form.purchaseCurrency || DEFAULT_CURRENCY;
-  const currencies: readonly string[] = PRICE_CURRENCIES.includes(
-    currency as (typeof PRICE_CURRENCIES)[number]
-  )
-    ? PRICE_CURRENCIES
-    : [...PRICE_CURRENCIES, currency];
 
   return (
     <>
@@ -38,19 +32,12 @@ export function PurchasePriceField({ formId, state }: PurchasePriceFieldProps) {
             onChange={(cents) => update("purchasePriceCents", cents)}
             placeholder={t("cards.purchasePricePlaceholder")}
           />
-          <select
+          <CurrencySelect
             id={`${formId}-purchaseCurrency`}
-            aria-label={t("cards.purchaseCurrency")}
-            value={currency}
-            onChange={(e) => update("purchaseCurrency", e.target.value)}
-            className="h-9 w-24 rounded-md border border-input bg-background px-2 text-sm"
-          >
-            {currencies.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+            ariaLabel={t("cards.purchaseCurrency")}
+            value={form.purchaseCurrency}
+            onChange={(code) => update("purchaseCurrency", code)}
+          />
         </div>
       </div>
       <div className="space-y-2">

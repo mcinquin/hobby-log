@@ -646,7 +646,12 @@
     "activeSerialFirst": "#1 of the run",
     "activeSerialLast": "Last of the run",
     "activePeriod": "Period = {value}",
-    "periodLast12Months": "Last 12 months"
+    "periodLast12Months": "Last 12 months",
+    "askingPrice": "Asking price",
+    "askingPriceOptional": "Asking price (optional)",
+    "askingPricePlaceholder": "e.g. 25.00",
+    "askingPriceHint": "Sale price shown to buyers. The purchase price is never shared.",
+    "askingCurrency": "Asking price currency"
   },
   "admin": {
     "title": "Admin",
@@ -1000,6 +1005,8 @@
     "saleIncomplete": "A sale needs a date and a price.",
     "valuationInvalid": "Invalid value (positive amount, up to 2 decimals).",
     "valuationDateInvalid": "Invalid valuation date.",
-    "valuationNotFound": "Valuation not found."
+    "valuationNotFound": "Valuation not found.",
+    "askingPriceInvalid": "Invalid asking price (positive amount, up to 2 decimals, e.g. 25.00).",
+    "askingCurrencyInvalid": "Invalid asking price currency (3-letter ISO code, e.g. EUR)."
   }
 }

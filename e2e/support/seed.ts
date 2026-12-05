@@ -42,6 +42,8 @@ export type ApiCard = {
   soldAt: string | null;
   salePriceCents: number | null;
   saleFeesCents: number | null;
+  askingPriceCents: number | null;
+  askingCurrency: string | null;
 };
 
 export type CardSeed = Partial<Omit<ApiCard, "id">> & { player: string };
@@ -80,6 +82,8 @@ const CARD_DEFAULTS: Omit<ApiCard, "id" | "player"> = {
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
 };
 
 /**

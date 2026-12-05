@@ -31,6 +31,8 @@ const baseCard = (id: string, overrides: Partial<CardListItem> = {}): CardListIt
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
   ...overrides,
 });
 

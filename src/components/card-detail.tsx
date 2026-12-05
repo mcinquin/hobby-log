@@ -91,6 +91,10 @@ function CardDetailBody({ card }: { card: CardListItem }) {
           },
         ]
       : []),
+    {
+      label: t("cards.askingPrice"),
+      value: formatMoney(card.askingPriceCents, card.askingCurrency, locale) ?? "—",
+    },
   ];
 
   return (

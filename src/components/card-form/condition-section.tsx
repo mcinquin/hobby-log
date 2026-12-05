@@ -8,6 +8,7 @@ import { useTranslations } from "@/i18n/client";
 import { FormCombobox } from "./form-combobox";
 import { FlagsSection } from "./flags-section";
 import { PurchasePriceField } from "./purchase-price-field";
+import { AskingPriceField } from "./asking-price-field";
 import { InvestmentSection } from "./investment-section";
 import type { CardFormState } from "./use-card-form-state";
 
@@ -22,7 +23,8 @@ interface ConditionSectionProps {
 
 /**
  * Condition & storage step: opening date, grading company and grade note,
- * protection, storage, purchase price and fees, Tradable, investment (and sale), notes.
+ * protection, storage, purchase price and fees, asking price, Tradable, investment
+ * (and sale), notes.
  */
 export function ConditionSection({ formId, references, state }: ConditionSectionProps) {
   const t = useTranslations();
@@ -96,6 +98,8 @@ export function ConditionSection({ formId, references, state }: ConditionSection
       </div>
 
       <PurchasePriceField formId={formId} state={state} />
+
+      <AskingPriceField formId={formId} state={state} />
 
       <FlagsSection
         fields={["tradable"]}

@@ -31,4 +31,6 @@ export const EMPTY_CARD: Readonly<Partial<Card>> = {
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
 };

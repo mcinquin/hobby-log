@@ -87,6 +87,8 @@ const sampleCard = (overrides: Partial<Card> = {}): Card => ({
   soldAt: null,
   salePriceCents: null,
   saleFeesCents: null,
+  askingPriceCents: null,
+  askingCurrency: null,
   ...overrides,
 });
 
@@ -375,6 +377,40 @@ describe("card CRUD", () => {
 
     updateCard(sampleCard({ notes: "Updated note" }));
     expect(readCardById("card-0001")?.notes).toBe("Updated note");
+  });
+
+  it("persists the asking price independently of the purchase price", () => {
+    insertCard(
+      sampleCard({
+        purchasePriceCents: 1000,
+        purchaseCurrency: "USD",
+        askingPriceCents: 2500,
+        askingCurrency: "eur",
+      })
+    );
+    insertCard(sampleCard({ id: "card-0002" }));
+
+    const priced = readCardById("card-0001");
+    expect(priced?.askingPriceCents).toBe(2500);
+    expect(priced?.askingCurrency).toBe("EUR");
+    expect(priced?.purchasePriceCents).toBe(1000);
+    expect(priced?.purchaseCurrency).toBe("USD");
+
+    const unpriced = readCardById("card-0002");
+    expect(unpriced?.askingPriceCents).toBeNull();
+    expect(unpriced?.askingCurrency).toBeNull();
+
+    updateCard(
+      sampleCard({
+        purchasePriceCents: 1000,
+        purchaseCurrency: "USD",
+        askingPriceCents: null,
+        askingCurrency: "EUR",
+      })
+    );
+    const cleared = readCardById("card-0001");
+    expect(cleared?.askingCurrency).toBeNull();
+    expect(cleared?.purchasePriceCents).toBe(1000);
   });
 
   it("persists the purchase price and leaves cards without one untouched", () => {
