@@ -1,3 +1,11 @@
+## [2.15.1](https://github.com/mcinquin/hobbyhoops/compare/v2.15.0...v2.15.1) (2026-12-09)
+
+### Dependencies
+
+* **deps-dev:** bump @playwright/test ([0aea05a](https://github.com/mcinquin/hobbyhoops/commit/0aea05aa64f0321f197ec827285460183834a260))
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([00e0a8b](https://github.com/mcinquin/hobbyhoops/commit/00e0a8b3d56d7c8f7d291aaa4d4d869b202c5222))
+* **deps:** bump tailwind-merge from 3.7.2 to 3.7.3 ([a525861](https://github.com/mcinquin/hobbyhoops/commit/a525861be970367933aca37cb817ded7b2d785e3))
+
 # [2.15.0](https://github.com/mcinquin/hobbyhoops/compare/v2.14.0...v2.15.0) (2026-12-05)
 
 ### Features
