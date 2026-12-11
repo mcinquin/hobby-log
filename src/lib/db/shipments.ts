@@ -2,10 +2,15 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import type { Shipment, ShipmentStatus } from "../types";
+import type { Shipment, ShipmentStatus, ShipmentTrackingEntry } from "../types";
+import { detectCarrier } from "../shipment-utils";
+import { runInTransaction } from "../sqlite";
 import { getDb } from "./connection";
 
-function rowToShipment(row: Record<string, unknown>): Shipment {
+function rowToShipment(
+  row: Record<string, unknown>,
+  trackingHistory: ShipmentTrackingEntry[] = []
+): Shipment {
   return {
     id: String(row.id),
     platform: String(row.platform) as Shipment["platform"],
@@ -24,7 +29,42 @@ function rowToShipment(row: Record<string, unknown>): Shipment {
     status: String(row.status) as ShipmentStatus,
     cardId: row.card_id == null ? null : String(row.card_id),
     notes: String(row.notes ?? ""),
+    trackingHistory,
   };
+}
+
+/** Replaced tracking numbers per shipment id, most recent first. */
+function readTrackingHistories(
+  shipmentIds: string[]
+): Map<string, ShipmentTrackingEntry[]> {
+  const histories = new Map<string, ShipmentTrackingEntry[]>();
+  if (shipmentIds.length === 0) return histories;
+  const placeholders = shipmentIds.map(() => "?").join(", ");
+  const rows = getDb()
+    .prepare(
+      `SELECT shipment_id, tracking_number, carrier, replaced_at
+       FROM shipment_tracking_history
+       WHERE shipment_id IN (${placeholders})
+       ORDER BY replaced_at DESC, id DESC`
+    )
+    .all(...shipmentIds) as Record<string, unknown>[];
+  for (const row of rows) {
+    const id = String(row.shipment_id);
+    const entries = histories.get(id) ?? [];
+    entries.push({
+      trackingNumber: String(row.tracking_number),
+      carrier: row.carrier == null ? null : String(row.carrier),
+      replacedAt: String(row.replaced_at),
+    });
+    histories.set(id, entries);
+  }
+  return histories;
+}
+
+/** Maps shipment rows, each with its tracking history (one query for all of them). */
+function rowsToShipments(rows: Record<string, unknown>[]): Shipment[] {
+  const histories = readTrackingHistories(rows.map((row) => String(row.id)));
+  return rows.map((row) => rowToShipment(row, histories.get(String(row.id)) ?? []));
 }
 
 const SHIPMENT_SELECT = `
@@ -39,7 +79,7 @@ export function readShipments(includeReceived = false): Shipment[] {
     ? `SELECT ${SHIPMENT_SELECT} FROM shipments ORDER BY ordered_at DESC`
     : `SELECT ${SHIPMENT_SELECT} FROM shipments WHERE status != 'received' ORDER BY ordered_at DESC`;
   const rows = getDb().prepare(sql).all() as Record<string, unknown>[];
-  return rows.map(rowToShipment);
+  return rowsToShipments(rows);
 }
 
 /** A shipment by id, or null. */
@@ -47,7 +87,7 @@ export function readShipmentById(id: string): Shipment | null {
   const row = getDb()
     .prepare(`SELECT ${SHIPMENT_SELECT} FROM shipments WHERE id = ?`)
     .get(id) as Record<string, unknown> | undefined;
-  return row ? rowToShipment(row) : null;
+  return row ? rowsToShipments([row])[0]! : null;
 }
 
 /**
@@ -55,7 +95,7 @@ export function readShipmentById(id: string): Shipment | null {
  * `pending`.
  */
 export function insertShipment(
-  input: Omit<Shipment, "id" | "cardId" | "shippedAt" | "status"> & {
+  input: Omit<Shipment, "id" | "cardId" | "shippedAt" | "status" | "trackingHistory"> & {
     status?: ShipmentStatus;
     shippedAt?: string | null;
   }
@@ -97,15 +137,41 @@ export function insertShipment(
   return readShipmentById(id)!;
 }
 
-/** Applies a partial update to a shipment and returns it, or null when the id does not exist. */
+/**
+ * Applies a partial update to a shipment and returns it, or null when the id does not
+ * exist. A new tracking number moves the previous one (and its carrier) to the tracking
+ * history, in the same transaction; the carrier is detected again unless given.
+ */
 export function updateShipment(
   id: string,
   patch: Partial<
-    Omit<Shipment, "id" | "cardId"> & { cardId?: string | null }
-  >
+    Omit<Shipment, "id" | "cardId" | "trackingHistory"> & { cardId?: string | null }
+  >,
+  now: Date = new Date()
+): Shipment | null {
+  const db = getDb();
+  return runInTransaction(db, () => applyShipmentUpdate(id, patch, now));
+}
+
+function applyShipmentUpdate(
+  id: string,
+  patch: Parameters<typeof updateShipment>[1],
+  now: Date
 ): Shipment | null {
   const existing = readShipmentById(id);
   if (!existing) return null;
+
+  const newTracking = patch.trackingNumber?.trim();
+  const previousTracking = existing.trackingNumber?.trim() || null;
+  const isTrackingChange = Boolean(newTracking) && newTracking !== previousTracking;
+  if (isTrackingChange && previousTracking) {
+    getDb()
+      .prepare(
+        `INSERT INTO shipment_tracking_history (shipment_id, tracking_number, carrier, replaced_at)
+         VALUES (?, ?, ?, ?)`
+      )
+      .run(existing.id, previousTracking, existing.carrier, now.toISOString());
+  }
 
   const next: Shipment = {
     ...existing,
@@ -115,6 +181,11 @@ export function updateShipment(
     notes: patch.notes?.trim() ?? existing.notes,
     currency: patch.currency?.trim() || existing.currency,
   };
+  if (newTracking) next.trackingNumber = newTracking;
+  if (isTrackingChange && patch.carrier === undefined) {
+    const detected = detectCarrier(newTracking!);
+    next.carrier = detected === "unknown" ? null : detected;
+  }
 
   if (
     patch.trackingNumber &&

@@ -32,7 +32,7 @@ import {
   importReferences,
 } from "./reference-rows";
 
-const SCHEMA_VERSION = 24;
+const SCHEMA_VERSION = 25;
 
 /** Version de schéma attendue par le code déployé (migrations SQLite). */
 export const EXPECTED_SCHEMA_VERSION = SCHEMA_VERSION;
@@ -164,7 +164,28 @@ export function initSchema(db: AppDatabase): void {
   `);
   db.exec(CARD_VALUATIONS_TABLE_SQL);
   db.exec(SHARE_LINKS_TABLE_SQL);
+  db.exec(SHIPMENT_TRACKING_HISTORY_TABLE_SQL);
 }
+
+/**
+ * Tracking numbers a shipment had before being replaced (the current one stays in
+ * `shipments.tracking_number`); deleted with their shipment.
+ */
+const SHIPMENT_TRACKING_HISTORY_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS shipment_tracking_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shipment_id TEXT NOT NULL,
+    tracking_number TEXT NOT NULL,
+    carrier TEXT,
+    replaced_at TEXT NOT NULL,
+    FOREIGN KEY (shipment_id) REFERENCES shipments(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_shipment_tracking_history_shipment
+    ON shipment_tracking_history(shipment_id, replaced_at);
+  CREATE INDEX IF NOT EXISTS idx_shipment_tracking_history_number
+    ON shipment_tracking_history(tracking_number);
+`;
 
 /**
  * Public read-only sale links. Only the SHA-256 of the token is stored; `filters` holds
@@ -467,6 +488,11 @@ export function runSchemaMigrations(db: AppDatabase): void {
     if (version < 24) {
       dbLogger.info({ msg: "Applying v24: public sale links" });
       db.exec(SHARE_LINKS_TABLE_SQL);
+    }
+
+    if (version < 25) {
+      dbLogger.info({ msg: "Applying v25: shipment tracking history" });
+      db.exec(SHIPMENT_TRACKING_HISTORY_TABLE_SQL);
     }
 
     setSchemaVersion(db, SCHEMA_VERSION);

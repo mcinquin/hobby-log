@@ -56,6 +56,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.ok) return parsed.response;
 
   const { id, ...patch } = parsed.data;
+  const previousTrackingNumber = readShipment(id)?.trackingNumber ?? null;
   const shipment = editShipment(id, patch);
   if (!shipment) {
     return NextResponse.json(
@@ -68,6 +69,9 @@ export async function PATCH(request: NextRequest) {
     user: session.username,
     id: shipment.id,
     ...auditShipmentUpdateFields(patch),
+    ...(previousTrackingNumber && previousTrackingNumber !== shipment.trackingNumber
+      ? { previousTrackingNumber }
+      : {}),
   });
 
   return NextResponse.json({ shipment });

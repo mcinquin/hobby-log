@@ -158,6 +158,27 @@ export function ShipmentBoard({ initialShipments, references }: ShipmentBoardPro
     [refreshShipments, t]
   );
 
+  const handleTrackingChange = useCallback(
+    async (id: string, trackingNumber: string): Promise<boolean> => {
+      setFormError(null);
+      setSuccess(null);
+      setLoading(true);
+      try {
+        // The server keeps the previous number in the tracking history and re-detects the carrier.
+        await updateShipment({ id, trackingNumber });
+        await refreshShipments();
+        setSuccess(t("shipments.trackingUpdated"));
+        return true;
+      } catch {
+        setFormError(t("errors.updateFailed"));
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [refreshShipments, t]
+  );
+
   const handleMarkReceived = useCallback((shipment: Shipment) => {
     setFormError(null);
     setReceiveTarget(shipment);
@@ -365,6 +386,7 @@ export function ShipmentBoard({ initialShipments, references }: ShipmentBoardPro
               onStatusChange={handleStatusChange}
               onMarkReceived={handleMarkReceived}
               onDelete={handleDelete}
+              onTrackingChange={handleTrackingChange}
             />
           ))}
         </div>

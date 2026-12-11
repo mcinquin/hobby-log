@@ -342,7 +342,15 @@
       "order": "commande {id}",
       "price": "{price}"
     },
-    "overdueBadge": "En retard · {count} j"
+    "overdueBadge": "En retard · {count} j",
+    "updateTracking": "Modifier le suivi",
+    "addTracking": "Ajouter un n° de suivi",
+    "newTrackingNumber": "Nouveau n° de suivi",
+    "trackingKeptHint": "L'ancien numéro est conservé dans l'historique du colis.",
+    "trackingUnchanged": "Ce numéro est déjà le numéro de suivi actuel.",
+    "trackingUpdated": "Numéro de suivi mis à jour.",
+    "previousTracking": "Anciens numéros de suivi",
+    "replacedOn": "remplacé le {date}"
   },
   "investments": {
     "title": "Investissements",
