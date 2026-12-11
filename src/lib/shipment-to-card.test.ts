@@ -19,6 +19,7 @@ const sampleShipment = (overrides: Partial<Shipment> = {}): Shipment => ({
   status: "in_transit",
   cardId: null,
   notes: "",
+  trackingHistory: [],
   ...overrides,
 });
 

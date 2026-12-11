@@ -13,6 +13,8 @@ import {
 } from "@/lib/shipment-utils";
 import { ProtectionBar } from "@/components/shipments/protection-bar";
 import { ShipmentTimeline } from "@/components/shipments/shipment-timeline";
+import { TrackingNumberEditor } from "@/components/shipments/tracking-number-editor";
+import { TrackingHistoryList } from "@/components/shipments/tracking-history-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -30,6 +32,8 @@ interface ShipmentCardProps {
   onStatusChange: (id: string, status: ShipmentStatus) => void;
   onMarkReceived: (shipment: Shipment) => void;
   onDelete: (id: string) => void;
+  /** Replaces (or adds) the tracking number; resolves to false on failure. */
+  onTrackingChange: (id: string, trackingNumber: string) => Promise<boolean>;
 }
 
 const STATUS_COLORS: Record<ShipmentStatus, string> = {
@@ -48,6 +52,7 @@ export function ShipmentCard({
   onStatusChange,
   onMarkReceived,
   onDelete,
+  onTrackingChange,
 }: ShipmentCardProps) {
   const t = useTranslations();
   const { locale } = useI18n();
@@ -196,7 +201,17 @@ export function ShipmentCard({
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {t("shipments.tracking")}
               </p>
-              <p className="mt-0.5 font-mono text-sm">{shipment.trackingNumber}</p>
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <p className="mt-0.5 break-all font-mono text-sm">{shipment.trackingNumber}</p>
+                {shipment.status !== "received" ? (
+                  <TrackingNumberEditor
+                    shipmentId={shipment.id}
+                    currentNumber={shipment.trackingNumber}
+                    loading={loading}
+                    onSave={onTrackingChange}
+                  />
+                ) : null}
+              </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 {carrier && carrier !== "unknown"
                   ? t(`shipments.carrier.${carrier}`)
@@ -210,13 +225,24 @@ export function ShipmentCard({
                     })}`
                   : ""}
               </p>
+              <TrackingHistoryList entries={shipment.trackingHistory} />
             </div>
           </div>
         </div>
       ) : shipment.status === "pending" ? (
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground">
-          <Package className="h-4 w-4 shrink-0" />
-          {t("shipments.noTrackingYet")}
+        <div className="mt-4 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <Package className="h-4 w-4 shrink-0" />
+              {t("shipments.noTrackingYet")}
+            </span>
+            <TrackingNumberEditor
+              shipmentId={shipment.id}
+              currentNumber={null}
+              loading={loading}
+              onSave={onTrackingChange}
+            />
+          </div>
         </div>
       ) : null}
 

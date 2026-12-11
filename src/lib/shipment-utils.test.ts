@@ -266,6 +266,7 @@ describe("getShipmentProtection", () => {
     status: "in_transit",
     cardId: null,
     notes: "",
+    trackingHistory: [],
   } satisfies Omit<Shipment, "platform">;
 
   it("supports vinted shipments", () => {
@@ -375,6 +376,7 @@ describe("overdue shipments in summaries and sorting", () => {
     status: "in_transit",
     cardId: null,
     notes: "",
+    trackingHistory: [],
   };
 
   it("reports the overdue count in the alert summary", () => {

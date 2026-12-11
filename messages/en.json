@@ -342,7 +342,15 @@
       "order": "order {id}",
       "price": "{price}"
     },
-    "overdueBadge": "Overdue · {count} d"
+    "overdueBadge": "Overdue · {count} d",
+    "updateTracking": "Update tracking",
+    "addTracking": "Add tracking number",
+    "newTrackingNumber": "New tracking number",
+    "trackingKeptHint": "The previous number is kept in the shipment's history.",
+    "trackingUnchanged": "This is already the current tracking number.",
+    "trackingUpdated": "Tracking number updated.",
+    "previousTracking": "Previous tracking numbers",
+    "replacedOn": "replaced on {date}"
   },
   "investments": {
     "title": "Investments",

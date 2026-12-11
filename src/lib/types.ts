@@ -217,6 +217,17 @@ export interface Shipment {
   status: ShipmentStatus;
   cardId: string | null;
   notes: string;
+  /** Tracking numbers replaced by a later one, most recent first (empty when unchanged). */
+  trackingHistory: ShipmentTrackingEntry[];
+}
+
+/** A tracking number a shipment had before it was replaced (e.g. on an international handover). */
+export interface ShipmentTrackingEntry {
+  trackingNumber: string;
+  /** Carrier known when the number was replaced; null when unknown. */
+  carrier: string | null;
+  /** ISO date-time of the change. */
+  replacedAt: string;
 }
 
 export interface DuplicateCardGroup {
