@@ -1,3 +1,14 @@
+# [2.16.0](https://github.com/mcinquin/hobbyhoops/compare/v2.15.1...v2.16.0) (2026-12-11)
+
+### Dependencies
+
+* **deps-dev:** bump lint-staged ([a5f2ab2](https://github.com/mcinquin/hobbyhoops/commit/a5f2ab261d24c7f0c76364cb5ddc29bc7ac1ea3b))
+* **deps-dev:** bump semantic-release ([7769e9d](https://github.com/mcinquin/hobbyhoops/commit/7769e9d2601c228438c2e150a2dd4d40ebd29c83))
+
+### Features
+
+* **shipments:** change a shipment's tracking number and keep the previous ones ([92d8db9](https://github.com/mcinquin/hobbyhoops/commit/92d8db9eb306f9407a6e4e7969dae22ef4c1c03f)), closes [#364](https://github.com/mcinquin/hobbyhoops/issues/364)
+
 ## [2.15.1](https://github.com/mcinquin/hobbyhoops/compare/v2.15.0...v2.15.1) (2026-12-09)
 
 ### Dependencies
